@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#163F5C" />
+  <meta name="description" content="Consultá disponibilidad y solicitá turno para el Salón de Eventos del Gremio sin registro." />
+
+  <!-- Open Graph: mejora la vista previa cuando compartís el enlace en Facebook y WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Reservas — Salón de Eventos del Gremio" />
+  <meta property="og:description" content="Consultá días y horarios disponibles en tiempo real y enviá tu pedido de turno desde el celular." />
+  <meta property="og:locale" content="es_AR" />
+
+  <title>Salón de Eventos del Gremio</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Aviso discreto cuando aún no se configuró Firebase -->
+  <div id="demo-mode-banner" class="demo-banner" hidden>
+    <span>
+      <strong>Modo Demo Local:</strong> los datos se guardan solo en este dispositivo.
+      Pegá tus credenciales en <code>js/config.js</code> para conectar Firebase en vivo.
+    </span>
+  </div>
+
+  <!-- =======================================================================
+       CABECERA GLOBAL
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand">
+        <img src="./assets/icon.svg" alt="" class="brand__logo" width="38" height="38" />
+        <div class="brand__text">
+          <h1 id="brand-salon-name" class="brand__title">Salón de Eventos del Gremio</h1>
+          <p id="brand-gremio-sub" class="brand__sub">Gremio · Consultá disponibilidad</p>
+        </div>
+      </div>
+
+      <!-- Botón discreto en la esquina superior derecha -->
+      <button type="button" id="btn-access-comision" class="btn-commission-entry">
+        Acceso Comisión
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- =====================================================================
+         A. VISTA PÚBLICA (Afiliados y vecinos desde Facebook — sin registro)
+         ===================================================================== -->
+    <section id="view-public" class="view-section">
+      <div class="public-hero">
+        <p id="pub-hero-desc" class="public-hero__desc">
+          Consultá días disponibles y solicitá turno para eventos familiares o talleres.
+        </p>
+
+        <!-- Leyenda de estados -->
+        <div class="legend" aria-label="Referencias de colores">
+          <span class="legend__item">
+            <span class="dot dot--available"></span> Disponible
+          </span>
+          <span class="legend__item">
+            <span class="dot dot--pending"></span> Pendiente de confirmación
+          </span>
+          <span class="legend__item">
+            <span class="dot dot--confirmed"></span> Reservado / Ocupado
+          </span>
+        </div>
+      </div>
+
+      <div class="calendar-layout">
+        <!-- Tarjeta Calendario Mensual -->
+        <div class="card calendar-card">
+          <div class="calendar-toolbar">
+            <button type="button" id="pub-prev-month" class="icon-btn" aria-label="Mes anterior">‹</button>
+            <h2 id="pub-month-label" class="calendar-toolbar__title">Mes</h2>
+            <div class="calendar-toolbar__right">
+              <button type="button" id="pub-today-btn" class="btn btn--ghost btn--xs">Hoy</button>
+              <button type="button" id="pub-next-month" class="icon-btn" aria-label="Mes siguiente">›</button>
+            </div>
+          </div>
+
+          <div id="pub-calendar-grid" class="calendar-grid" role="grid" aria-label="Calendario de disponibilidad"></div>
+        </div>
+
+        <!-- Panel del Día Seleccionado -->
+        <div class="card day-panel">
+          <div class="day-panel__head">
+            <div>
+              <h3 id="pub-day-title" class="day-panel__title">Hoy</h3>
+              <p id="pub-day-subtitle" class="day-panel__sub">Cargando disponibilidad...</p>
+            </div>
+          </div>
+
+          <div id="pub-day-slots" class="day-slots"></div>
+
+          <div class="day-panel__cta">
+            <button type="button" id="pub-request-day-btn" class="btn btn--primary btn--block">
+              Solicitar turno para este día
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         B. PANEL DE LA COMISIÓN (Acceso protegido)
+         ===================================================================== -->
+    <section id="view-admin" class="view-section" hidden>
+      <div class="admin-topbar">
+        <div>
+          <h2 class="admin-topbar__title">Panel de la Comisión</h2>
+          <p class="admin-topbar__sub">
+            Sesión activa: <strong id="admin-user-email">comisión</strong>
+          </p>
+        </div>
+        <div class="admin-topbar__actions">
+          <button type="button" id="btn-back-public" class="btn btn--ghost btn--sm">
+            Ver calendario público
+          </button>
+          <button type="button" id="btn-logout-comision" class="btn btn--danger-outline btn--sm">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicadores rápidos -->
+      <div class="stats-strip">
+        <div class="stat-pill stat-pill--pending">
+          <span id="admin-stat-pending" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Pendientes</span>
+        </div>
+        <div class="stat-pill stat-pill--confirmed">
+          <span id="admin-stat-confirmed" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Próximos confirmados</span>
+        </div>
+        <div class="stat-pill stat-pill--members">
+          <span id="admin-stat-members" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Encargados activos</span>
+        </div>
+      </div>
+
+      <!-- Banner opcional para avisar por WhatsApp tras confirmar -->
+      <div id="admin-wa-notify" class="notify-banner" hidden></div>
+
+      <!-- Navegación de pestañas del panel -->
+      <nav class="admin-tabs" role="tablist" aria-label="Secciones de comisión">
+        <button
+          type="button"
+          class="admin-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-admin-tab="pendientes"
+        >
+          Pendientes
+          <span id="admin-pending-badge" class="tab-badge" hidden>0</span>
+        </button>
+        <button
+          type="button"
+          class="admin-tab"
+          role="tab"
+          aria-selected="false"
+          data-admin-tab="calendario"
+        >
+          Calendario Interno
+        </button>
+        <button
+          type="button"
+          class="admin-tab"
+          role="tab"
+          aria-selected="false"
+          data-admin-tab="integrantes"
+        >
+          Integrantes
+        </button>
+      </nav>
+
+      <!-- PESTAÑA 1: GESTIÓN DE PEDIDOS PENDIENTES -->
+      <div id="admin-tab-pendientes" class="admin-panel" role="tabpanel">
+        <div class="panel-intro">
+          <p>
+            Revisá las solicitudes nuevas. Al <strong>Confirmar</strong>, debés asignar un
+            <strong>Encargado de Salón</strong> (responsable de llave, estado y cierre).
+            El sistema bloquea automáticamente horarios superpuestos.
+          </p>
+        </div>
+        <div id="admin-pending-list" class="cards-stack"></div>
+      </div>
+
+      <!-- PESTAÑA 2: CALENDARIO INTERNO COMPLETO + REASIGNACIÓN FLEXIBLE -->
+      <div id="admin-tab-calendario" class="admin-panel" role="tabpanel" hidden>
+        <div class="internal-toolbar">
+          <div class="internal-filters">
+            <select id="adm-filter-estado" class="input-control input-control--sm" aria-label="Filtrar eventos">
+              <option value="proximos">Próximos confirmados</option>
+              <option value="todos_confirmados">Todos los confirmados</option>
+              <option value="historial">Rechazados / Cancelados</option>
+            </select>
+            <select id="adm-filter-encargado" class="input-control input-control--sm" aria-label="Filtrar por encargado">
+              <option value="todos">Todos los encargados</option>
+            </select>
+          </div>
+          <button type="button" id="adm-new-direct-btn" class="btn btn--primary btn--sm">
+            + Nueva reserva directa
+          </button>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card calendar-card">
+            <div class="calendar-toolbar">
+              <button type="button" id="adm-prev-month" class="icon-btn" aria-label="Mes anterior">‹</button>
+              <h3 id="adm-month-label" class="calendar-toolbar__title">Mes</h3>
+              <button type="button" id="adm-next-month" class="icon-btn" aria-label="Mes siguiente">›</button>
+            </div>
+            <div id="adm-calendar-grid" class="calendar-grid"></div>
+            <p class="calendar-footnote">Tocá cualquier día para filtrar sus reservas.</p>
+          </div>
+
+          <div class="internal-list-wrap">
+            <div class="internal-list-header">
+              <h3 id="adm-internal-title">Próximos eventos confirmados</h3>
+              <button type="button" id="adm-clear-date-btn" class="btn btn--ghost btn--xs" hidden>
+                Ver todos
+              </button>
+            </div>
+            <div id="adm-internal-list" class="cards-stack"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: INTEGRANTES DE LA COMISIÓN -->
+      <div id="admin-tab-integrantes" class="admin-panel" role="tabpanel" hidden>
+        <div class="card member-form-card">
+          <h3 class="card-title">Agregar integrante habilitado</h3>
+          <p class="card-sub">
+            Las personas activas aquí aparecerán en el desplegable de <strong>Encargado de Salón</strong> al aprobar o reasignar turnos.
+          </p>
+          <form id="form-miembro" class="member-form">
+            <div class="form-row-3">
+              <div class="field">
+                <label class="field-label" for="miembro-nombre">Nombre y apellido *</label>
+                <input
+                  id="miembro-nombre"
+                  type="text"
+                  class="input-control"
+                  placeholder="Ej.: Ana Martínez"
+                  maxlength="70"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="miembro-rol">Cargo / Rol (opcional)</label>
+                <input
+                  id="miembro-rol"
+                  type="text"
+                  class="input-control"
+                  placeholder="Ej.: Vocal / Secretaría"
+                  maxlength="40"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="miembro-tel">WhatsApp (opcional)</label>
+                <input
+                  id="miembro-tel"
+                  type="tel"
+                  class="input-control"
+                  placeholder="Ej.: 5491155550199"
+                  maxlength="25"
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Agregar a la Comisión</button>
+          </form>
+        </div>
+
+        <div id="admin-miembros-list" class="cards-stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Reservas del Salón de Eventos · Privacidad protegida: tus datos personales solo son visibles para la Comisión.</p>
+  </footer>
+
+  <!-- =======================================================================
+       MODAL 1: FORMULARIO PÚBLICO DE PEDIDO DE TURNO
+       ======================================================================= -->
+  <div id="modal-solicitud" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-sol-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__header">
+        <h3 id="modal-sol-title">Solicitar turno para el salón</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+
+      <!-- Paso 1: Formulario -->
+      <div id="solicitud-form-wrap" class="modal-sheet__body">
+        <form id="form-solicitud" class="booking-form">
+          <div class="field">
+            <label class="field-label" for="sol-fecha">Fecha *</label>
+            <input id="sol-fecha" type="date" class="input-control" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="sol-hora-inicio">Hora de inicio *</label>
+              <select id="sol-hora-inicio" class="input-control" required></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="sol-hora-fin">Hora de fin *</label>
+              <select id="sol-hora-fin" class="input-control" required></select>
+            </div>
+          </div>
+
+          <div id="sol-overlap-alert" class="inline-alert" hidden></div>
+
+          <div class="field">
+            <label class="field-label" for="sol-tipo-uso">Tipo de uso *</label>
+            <select id="sol-tipo-uso" class="input-control" required>
+              <option value="privado">Evento privado (cumpleaños, reunión familiar, etc.)</option>
+              <option value="taller">Taller / Actividad abierta</option>
+            </select>
+          </div>
+
+          <div id="sol-taller-extra" class="sub-box" hidden>
+            <div class="field">
+              <label class="field-label" for="sol-titulo-publico">Nombre público del taller (opcional)</label>
+              <input
+                id="sol-titulo-publico"
+                type="text"
+                class="input-control"
+                maxlength="70"
+                placeholder="Ej.: Taller de Folclore / Clase de Zumba"
+              />
+            </div>
+            <label class="checkbox-row">
+              <input id="sol-mostrar-titulo" type="checkbox" checked />
+              <span>Mostrar el nombre de la actividad en el calendario público (tu teléfono nunca se publica)</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sol-descripcion">Descripción breve de la actividad *</label>
+            <textarea
+              id="sol-descripcion"
+              class="input-control"
+              rows="2"
+              maxlength="350"
+              placeholder="Ej.: Cumpleaños de 40 personas, necesitamos mesas y cocina"
+              required
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sol-nombre">Nombre y apellido del responsable *</label>
+            <input
+              id="sol-nombre"
+              type="text"
+              class="input-control"
+              maxlength="75"
+              autocomplete="name"
+              placeholder="Tu nombre completo"
+              required
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="sol-relacion">Relación con el gremio *</label>
+              <select id="sol-relacion" class="input-control" required>
+                <option value="Afiliado">Afiliado/a</option>
+                <option value="Particular">Particular / Vecino</option>
+                <option value="Profe">Profe / Tallerista</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="sol-telefono">Teléfono (WhatsApp) *</label>
+              <input
+                id="sol-telefono"
+                type="tel"
+                class="input-control"
+                maxlength="25"
+                autocomplete="tel"
+                placeholder="Ej.: 11 5555-1234"
+                required
+              />
+            </div>
+          </div>
+
+          <p class="privacy-note">
+            Tus datos personales y teléfono se envían de forma privada solo a la Comisión. En el calendario público solo aparecerá el horario ocupado.
+          </p>
+
+          <button type="submit" id="sol-submit-btn" class="btn btn--primary btn--block">
+            Enviar solicitud de turno
+          </button>
+        </form>
+      </div>
+
+      <!-- Paso 2: Confirmación y botón opcional de WhatsApp -->
+      <div id="solicitud-success-wrap" class="modal-sheet__body success-view" hidden>
+        <div class="success-icon">✓</div>
+        <h4>¡Solicitud recibida!</h4>
+        <p class="success-desc">
+          Tu pedido ya figura en <strong>amarillo (Pendiente de confirmación)</strong> en el calendario.
+          La Comisión revisará disponibilidad y te confirmará a la brevedad.
+        </p>
+
+        <div id="solicitud-success-summary" class="summary-card"></div>
+
+        <div class="success-actions">
+          <a
+            id="solicitud-whatsapp-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--whatsapp btn--block"
+          >
+            Avisar por WhatsApp a la Comisión (opcional)
+          </a>
+          <button type="button" id="solicitud-success-close" class="btn btn--ghost btn--block">
+            Volver al calendario
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: ACCESO COMISIÓN (LOGIN PROTEGIDO)
+       ======================================================================= -->
+  <div id="modal-login" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-login-title" hidden>
+    <div class="modal-sheet modal-sheet--narrow">
+      <div class="modal-sheet__header">
+        <h3 id="modal-login-title">Acceso Comisión</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <p class="modal-intro">
+          Ingresá con las credenciales de la Comisión para aprobar pedidos, ver teléfonos y asignar encargados de llave.
+        </p>
+
+        <div id="login-demo-hint" class="inline-alert inline-alert--info" hidden></div>
+        <div id="login-error" class="inline-alert inline-alert--error" hidden></div>
+
+        <form id="form-login" class="booking-form">
+          <div id="login-email-wrap" class="field">
+            <label class="field-label" for="login-email">Correo de Comisión</label>
+            <input
+              id="login-email"
+              type="email"
+              class="input-control"
+              autocomplete="username"
+              placeholder="comision@gremio.org"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="login-password">Clave / Contraseña *</label>
+            <input
+              id="login-password"
+              type="password"
+              class="input-control"
+              autocomplete="current-password"
+              placeholder="Ingresá la clave de la Comisión"
+              required
+            />
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn--primary btn--block">
+            Ingresar al Panel
+          </button>
+
+          <button type="button" id="btn-toggle-login-email" class="btn-link" hidden>
+            Ingresar con otro correo individual
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: NUEVA RESERVA DIRECTA (SOLO COMISIÓN)
+       ======================================================================= -->
+  <div id="modal-reserva-directa" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-dir-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__header">
+        <h3 id="modal-dir-title">Nueva reserva directa (Confirmada)</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <form id="form-reserva-directa" class="booking-form">
+          <div class="field">
+            <label class="field-label" for="dir-fecha">Fecha *</label>
+            <input id="dir-fecha" type="date" class="input-control" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="dir-hora-inicio">Inicio *</label>
+              <select id="dir-hora-inicio" class="input-control" required></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="dir-hora-fin">Fin *</label>
+              <select id="dir-hora-fin" class="input-control" required></select>
+            </div>
+          </div>
+
+          <div id="dir-overlap-alert" class="inline-alert" hidden></div>
+
+          <div class="field">
+            <label class="field-label" for="dir-encargado">Encargado de Salón (llave) *</label>
+            <select id="dir-encargado" class="input-control" required></select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-tipo-uso">Tipo de uso *</label>
+            <select id="dir-tipo-uso" class="input-control" required>
+              <option value="privado">Evento privado</option>
+              <option value="taller">Taller / Actividad abierta</option>
+            </select>
+          </div>
+
+          <div id="dir-taller-extra" class="field" hidden>
+            <label class="field-label" for="dir-titulo-publico">Nombre público del taller</label>
+            <input id="dir-titulo-publico" type="text" class="input-control" maxlength="70" placeholder="Ej.: Taller de Guitarra" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-descripcion">Descripción *</label>
+            <textarea id="dir-descripcion" class="input-control" rows="2" maxlength="350" required></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-nombre">Responsable *</label>
+            <input id="dir-nombre" type="text" class="input-control" maxlength="75" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="dir-relacion">Relación *</label>
+              <select id="dir-relacion" class="input-control" required>
+                <option value="Afiliado">Afiliado/a</option>
+                <option value="Particular">Particular</option>
+                <option value="Profe">Profe</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="dir-telefono">WhatsApp *</label>
+              <input id="dir-telefono" type="tel" class="input-control" maxlength="25" required />
+            </div>
+          </div>
+
+          <button type="submit" id="dir-submit-btn" class="btn btn--primary btn--block">
+            Confirmar y agendar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: DIÁLOGO DE CONFIRMACIÓN PROPIO (COMPATIBLE CON FACEBOOK IAB)
+       ======================================================================= -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-sheet modal-sheet--narrow">
+      <div class="modal-sheet__header">
+        <h3 id="confirm-title">Confirmar</h3>
+      </div>
+      <div class="modal-sheet__body">
+        <p id="confirm-message" class="modal-intro"></p>
+        <div id="confirm-input-wrap" class="field" hidden>
+          <label id="confirm-input-label" class="field-label" for="confirm-input"></label>
+          <input id="confirm-input" type="text" class="input-control" maxlength="160" />
+        </div>
+        <div class="confirm-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn btn--ghost">Cancelar</button>
+          <button type="button" id="confirm-ok-btn" class="btn btn--primary">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

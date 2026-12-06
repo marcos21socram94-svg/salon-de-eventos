@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Salón de Eventos del Gremio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#163F5C"/>
+      <stop offset="100%" stop-color="#0E2A3F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Calendario -->
+  <rect x="96" y="124" width="320" height="280" rx="32" fill="#FFFFFF"/>
+  <path d="M96 156c0-17.7 14.3-32 32-32h256c17.7 0 32 14.3 32 32v56H96v-56z" fill="#2A6F97"/>
+  <!-- Aros -->
+  <rect x="164" y="88" width="28" height="68" rx="14" fill="#F59E0B"/>
+  <rect x="320" y="88" width="28" height="68" rx="14" fill="#F59E0B"/>
+  <!-- Grilla y tilde de reserva -->
+  <rect x="136" y="246" width="52" height="44" rx="10" fill="#E2E8F0"/>
+  <rect x="206" y="246" width="52" height="44" rx="10" fill="#E2E8F0"/>
+  <rect x="276" y="246" width="100" height="44" rx="10" fill="#10B981"/>
+  <rect x="136" y="310" width="122" height="44" rx="10" fill="#FDE68A"/>
+  <rect x="276" y="310" width="100" height="44" rx="10" fill="#E2E8F0"/>
+  <!-- Tilde blanco sobre verde -->
+  <path d="M308 268l12 12 24-24" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

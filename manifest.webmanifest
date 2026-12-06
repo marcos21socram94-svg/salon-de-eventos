@@ -1,0 +1,20 @@
+{
+  "name": "Salón de Eventos del Gremio",
+  "short_name": "Salón Gremio",
+  "description": "Consultá disponibilidad y solicitá turnos para el Salón de Eventos del Gremio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F7FA",
+  "theme_color": "#163F5C",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
