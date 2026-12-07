@@ -1,0 +1,5645 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+assets/
+  icon.svg
+css/
+  styles.css
+js/
+  services/
+    demo-store.js
+    firebase-store.js
+    store.js
+  utils/
+    dates.js
+    ui.js
+  views/
+    admin-view.js
+    public-view.js
+  app.js
+  config.js
+firestore.indexes.json
+firestore.rules
+index.html
+manifest.webmanifest
+netlify.toml
+README.md
+sw.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="assets/icon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Salón de Eventos del Gremio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#163F5C"/>
+      <stop offset="100%" stop-color="#0E2A3F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Calendario -->
+  <rect x="96" y="124" width="320" height="280" rx="32" fill="#FFFFFF"/>
+  <path d="M96 156c0-17.7 14.3-32 32-32h256c17.7 0 32 14.3 32 32v56H96v-56z" fill="#2A6F97"/>
+  <!-- Aros -->
+  <rect x="164" y="88" width="28" height="68" rx="14" fill="#F59E0B"/>
+  <rect x="320" y="88" width="28" height="68" rx="14" fill="#F59E0B"/>
+  <!-- Grilla y tilde de reserva -->
+  <rect x="136" y="246" width="52" height="44" rx="10" fill="#E2E8F0"/>
+  <rect x="206" y="246" width="52" height="44" rx="10" fill="#E2E8F0"/>
+  <rect x="276" y="246" width="100" height="44" rx="10" fill="#10B981"/>
+  <rect x="136" y="310" width="122" height="44" rx="10" fill="#FDE68A"/>
+  <rect x="276" y="310" width="100" height="44" rx="10" fill="#E2E8F0"/>
+  <!-- Tilde blanco sobre verde -->
+  <path d="M308 268l12 12 24-24" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</file>
+
+<file path="css/styles.css">
+/* ============================================================================
+   SALÓN DE EVENTOS DEL GREMIO — ESTILOS MOBILE-FIRST (PWA / FACEBOOK IAB)
+   ============================================================================ */
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #64748b;
+
+  /* Institucional */
+  --primary: #163f5c;
+  --primary-hover: #0f2f46;
+  --primary-soft: #e8f1f8;
+
+  /* Estados semánticos claros */
+  --avail-bg: #ecfdf5;
+  --avail-border: #a7f3d0;
+  --avail-text: #065f46;
+  --avail-dot: #10b981;
+
+  --pend-bg: #fffbeb;
+  --pend-border: #fcd34d;
+  --pend-text: #92400e;
+  --pend-dot: #f59e0b;
+
+  --conf-bg: #fef2f2;
+  --conf-border: #fecaca;
+  --conf-text: #991b1b;
+  --conf-dot: #dc2626;
+
+  --whatsapp: #16a34a;
+  --whatsapp-hover: #15803d;
+
+  --key-bg: #eff6ff;
+  --key-border: #bfdbfe;
+  --key-text: #1e40af;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
+    "Helvetica Neue", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ============================================================================
+   DEMO BANNER & HEADER
+   ============================================================================ */
+
+.demo-banner {
+  background: #fef3c7;
+  color: #78350f;
+  border-bottom: 1px solid #fcd34d;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.demo-banner code {
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.app-header {
+  background: var(--primary);
+  color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+
+.app-header__inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand__logo {
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+
+.brand__text {
+  min-width: 0;
+}
+
+.brand__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand__sub {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-commission-entry {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+  transition: background 0.15s ease;
+}
+
+.btn-commission-entry:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ============================================================================
+   MAIN CONTAINER & CARDS
+   ============================================================================ */
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 16px 14px 36px;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app-footer p {
+  margin: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+}
+
+.card-title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.card-sub {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+   VISTA PÚBLICA: HERO, LEYENDA Y CALENDARIO
+   ============================================================================ */
+
+.public-hero {
+  margin-bottom: 14px;
+}
+
+.public-hero__desc {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot--available {
+  background: var(--avail-dot);
+}
+
+.dot--pending {
+  background: var(--pend-dot);
+}
+
+.dot--confirmed {
+  background: var(--conf-dot);
+}
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .calendar-layout {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.calendar-toolbar__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.calendar-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+  border-color: #b7d2e8;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  padding: 4px 0 6px;
+  text-transform: uppercase;
+}
+
+.cal-day {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+
+.cal-day--empty {
+  border: none;
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.cal-day--libre {
+  background: #ffffff;
+}
+
+.cal-day--pendiente {
+  background: var(--pend-bg);
+  border-color: var(--pend-border);
+}
+
+.cal-day--parcial {
+  background: #fff7f7;
+  border-color: #fecdd3;
+}
+
+.cal-day--completo {
+  background: var(--conf-bg);
+  border-color: var(--conf-border);
+  color: var(--conf-text);
+}
+
+.cal-day--past {
+  opacity: 0.45;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: var(--text-soft);
+}
+
+.cal-day--today {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.cal-day--selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(22, 63, 92, 0.25);
+}
+
+.cal-day--selected .dot--available {
+  background: #6ee7b7;
+}
+
+.cal-day__num {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cal-day__dots {
+  display: flex;
+  gap: 3px;
+  min-height: 8px;
+  align-items: center;
+}
+
+.cal-day__dots .dot {
+  width: 7px;
+  height: 7px;
+}
+
+.calendar-footnote {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* ============================================================================
+   PANEL DEL DÍA SELECCIONADO (FRANJAS HORARIAS)
+   ============================================================================ */
+
+.day-panel__head {
+  margin-bottom: 12px;
+}
+
+.day-panel__title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.day-panel__sub {
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.day-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.slots-group-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  margin-top: 4px;
+}
+
+.slot-card {
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: inherit;
+}
+
+.slot-card--available {
+  background: var(--avail-bg);
+  border-color: var(--avail-border);
+  color: var(--avail-text);
+}
+
+.slot-card--interactive {
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.slot-card--interactive:hover {
+  box-shadow: 0 3px 10px rgba(6, 95, 70, 0.12);
+}
+
+.slot-card--interactive:active {
+  transform: scale(0.99);
+}
+
+.slot-card--pending {
+  background: var(--pend-bg);
+  border-color: var(--pend-border);
+  color: var(--pend-text);
+}
+
+.slot-card--confirmed {
+  background: var(--conf-bg);
+  border-color: var(--conf-border);
+  color: var(--conf-text);
+}
+
+.slot-card__time {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.slot-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slot-card__meta,
+.slot-card__hint {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  opacity: 0.88;
+  display: block;
+}
+
+.empty-note {
+  margin: 8px 0;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+/* ============================================================================
+   BADGES & CHIPS
+   ============================================================================ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--available {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge--pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge--confirmed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge--muted {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.chip--neutral {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* ============================================================================
+   BOTONES Y FORMULARIOS
+   ============================================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--sm {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 0.83rem;
+  border-radius: 9px;
+}
+
+.btn--xs {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn--secondary {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #b7d2e8;
+}
+
+.btn--success {
+  background: #059669;
+  color: #ffffff;
+}
+
+.btn--success:hover:not(:disabled) {
+  background: #047857;
+}
+
+.btn--whatsapp {
+  background: var(--whatsapp);
+  color: #ffffff;
+}
+
+.btn--whatsapp:hover {
+  background: var(--whatsapp-hover);
+}
+
+.btn--danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn--danger-outline {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.btn--danger-outline:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.btn--ghost {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 6px;
+  width: 100%;
+}
+
+.booking-form,
+.member-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.input-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.input-control:focus {
+  outline: 2px solid rgba(22, 63, 92, 0.25);
+  border-color: var(--primary);
+}
+
+.input-control--sm {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+textarea.input-control {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .form-row-3 {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+}
+
+.sub-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.checkbox-row input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.privacy-note {
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--text-soft);
+  background: var(--surface-alt);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.inline-alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.inline-alert--success {
+  background: var(--avail-bg);
+  color: var(--avail-text);
+  border: 1px solid var(--avail-border);
+}
+
+.inline-alert--warning {
+  background: var(--pend-bg);
+  color: var(--pend-text);
+  border: 1px solid var(--pend-border);
+}
+
+.inline-alert--error {
+  background: var(--conf-bg);
+  color: var(--conf-text);
+  border: 1px solid var(--conf-border);
+}
+
+.inline-alert--info {
+  background: var(--key-bg);
+  color: var(--key-text);
+  border: 1px solid var(--key-border);
+}
+
+/* ============================================================================
+   PANEL DE LA COMISIÓN
+   ============================================================================ */
+
+.admin-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-topbar__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.admin-topbar__sub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.admin-topbar__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stat-pill__num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stat-pill__label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stat-pill--pending .stat-pill__num {
+  color: #b45309;
+}
+
+.stat-pill--confirmed .stat-pill__num {
+  color: var(--primary);
+}
+
+.stat-pill--members .stat-pill__num {
+  color: #047857;
+}
+
+.notify-banner {
+  background: var(--avail-bg);
+  border: 1px solid var(--avail-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notify-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.86rem;
+  color: var(--avail-text);
+}
+
+.notify-banner__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.admin-tab {
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.admin-tab.is-active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-badge {
+  background: #d97706;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.panel-intro {
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.panel-intro p {
+  margin: 0;
+}
+
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-card {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--avail-bg);
+  color: var(--avail-text);
+  font-size: 1.3rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.empty-card h3 {
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.empty-card p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+
+/* Tarjetas de Pedidos Pendientes */
+.request-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--pend-dot);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.request-card--conflict {
+  border-left-color: var(--conf-dot);
+}
+
+.request-card__top,
+.internal-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.request-card__date,
+.internal-card__date {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.request-card__time,
+.internal-card__time {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.request-card__details,
+.internal-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.89rem;
+}
+
+.detail-line--muted {
+  color: var(--text-soft);
+  font-size: 0.83rem;
+}
+
+.link-whatsapp {
+  color: var(--whatsapp);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-whatsapp:hover {
+  text-decoration: underline;
+}
+
+.request-card__approval {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.request-card__actions .btn {
+  flex: 1;
+  min-width: 140px;
+}
+
+/* Tarjetas del Calendario Interno + Encargado de Llave Destacado */
+.internal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.internal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+}
+
+.internal-filters .input-control {
+  width: auto;
+  min-width: 165px;
+  flex: 1;
+}
+
+.internal-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.internal-list-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.internal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 15px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.internal-card--pendiente {
+  border-left-color: var(--pend-dot);
+}
+
+.internal-card--rechazado,
+.internal-card--cancelado {
+  border-left-color: #94a3b8;
+  opacity: 0.8;
+}
+
+.keyholder-box {
+  background: var(--key-bg);
+  border: 1px solid var(--key-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.keyholder-box__current {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.keyholder-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.keyholder-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--key-text);
+}
+
+.keyholder-name {
+  font-size: 0.96rem;
+  color: #0f172a;
+}
+
+.keyholder-box__reassign {
+  min-width: 175px;
+  flex: 1;
+  max-width: 230px;
+}
+
+.internal-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+/* Integrantes de la Comisión */
+.member-form-card {
+  margin-bottom: 14px;
+}
+
+.member-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.member-card--inactive {
+  opacity: 0.65;
+  background: var(--surface-alt);
+}
+
+.member-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.member-card__meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.member-card__actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ============================================================================
+   MODALES (BOTTOM-SHEET EN CELULAR, CENTRADO EN ESCRITORIO)
+   ============================================================================ */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 92dvh;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(18px);
+  transition: transform 0.2s ease;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.2);
+}
+
+.modal-backdrop.is-open .modal-sheet {
+  transform: translateY(0);
+}
+
+.modal-sheet--narrow {
+  max-width: 420px;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-sheet {
+    border-radius: 18px;
+    max-height: 88dvh;
+  }
+}
+
+.modal-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-sheet__header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.modal-sheet__body {
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.modal-intro {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Pantalla de éxito del pedido */
+.success-view {
+  text-align: center;
+}
+
+.success-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--avail-bg);
+  color: var(--avail-text);
+  border: 2px solid var(--avail-border);
+  font-size: 1.6rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.success-view h4 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.success-desc {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.summary-card {
+  text-align: left;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================================
+   TOAST NOTIFICATIONS
+   ============================================================================ */
+
+.toast-container {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 100;
+  width: calc(100% - 28px);
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--success {
+  background: #065f46;
+}
+
+.toast--warning {
+  background: #92400e;
+}
+
+.toast--error {
+  background: #991b1b;
+}
+</file>
+
+<file path="js/services/demo-store.js">
+/**
+ * Adaptador DEMO LOCAL (funciona sin credenciales de Firebase para pruebas inmediatas).
+ * Replica exactamente la arquitectura de 2 colecciones (`disponibilidad` pública +
+ * `reservas` privadas) y las validaciones de superposición y encargados.
+ */
+
+import { APP_CONFIG } from "../config.js";
+import { getHoyISO, addDaysISO, haySuperposicion, formatHoraVisible } from "../utils/dates.js";
+import { computeEtiquetaPublica } from "../utils/ui.js";
+
+const STORAGE_KEY = "salon_gremio_demo_v1";
+
+function safeReadStorage() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeWriteStorage(data) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // En WebViews restrictivos (ej. Facebook IAB privado), funciona en memoria sin fallar.
+  }
+}
+
+function crearDatosSemilla() {
+  const hoy = getHoyISO();
+  const miembros = APP_CONFIG.comisionInicial.map((m, idx) => ({
+    id: `m-${idx + 1}`,
+    nombre: m.nombre,
+    telefono: m.telefono,
+    rol: m.rol,
+    activo: true
+  }));
+
+  const reservas = [
+    {
+      id: "demo-1",
+      fecha: addDaysISO(hoy, 2),
+      horaInicio: "18:00",
+      horaFin: "21:00",
+      tipoUso: "taller",
+      tituloPublico: "Taller de Folclore Abierto",
+      mostrarTituloPublico: true,
+      descripcion: "Clase semanal de danzas folclóricas para afiliados y vecinos.",
+      responsableNombre: "Prof. Martín Sosa",
+      relacionGremio: "Profe",
+      telefono: "5491166661111",
+      estado: "confirmado",
+      encargadoId: miembros[0].id,
+      encargadoNombre: miembros[0].nombre,
+      creadoEn: Date.now() - 86400000 * 3
+    },
+    {
+      id: "demo-2",
+      fecha: addDaysISO(hoy, 4),
+      horaInicio: "13:00",
+      horaFin: "20:00",
+      tipoUso: "privado",
+      tituloPublico: "",
+      mostrarTituloPublico: false,
+      descripcion: "Cumpleaños familiar de 50 personas (almuerzo y merienda).",
+      responsableNombre: "Silvina Morales",
+      relacionGremio: "Afiliado",
+      telefono: "5491166662222",
+      estado: "confirmado",
+      encargadoId: miembros[1].id,
+      encargadoNombre: miembros[1].nombre,
+      creadoEn: Date.now() - 86400000 * 2
+    },
+    {
+      id: "demo-3",
+      fecha: addDaysISO(hoy, 5),
+      horaInicio: "15:00",
+      horaFin: "19:30",
+      tipoUso: "privado",
+      tituloPublico: "",
+      mostrarTituloPublico: false,
+      descripcion: "Festejo de cumpleaños infantil (30 invitados aprox.).",
+      responsableNombre: "Diego Benítez",
+      relacionGremio: "Afiliado",
+      telefono: "5491166663333",
+      estado: "pendiente",
+      encargadoId: null,
+      encargadoNombre: null,
+      creadoEn: Date.now() - 3600000 * 5
+    },
+    {
+      id: "demo-4",
+      fecha: addDaysISO(hoy, 4),
+      horaInicio: "17:00",
+      horaFin: "22:00",
+      tipoUso: "privado",
+      tituloPublico: "",
+      mostrarTituloPublico: false,
+      descripcion: "Reunión familiar nocturna (ejemplo de pedido que choca con uno confirmado).",
+      responsableNombre: "Patricia Luna",
+      relacionGremio: "Particular",
+      telefono: "5491166664444",
+      estado: "pendiente",
+      encargadoId: null,
+      encargadoNombre: null,
+      creadoEn: Date.now() - 3600000 * 2
+    }
+  ];
+
+  return { miembros, reservas };
+}
+
+export function createDemoStore() {
+  let state = safeReadStorage() || crearDatosSemilla();
+  let currentUser = null;
+
+  const authListeners = new Set();
+  const dispListeners = new Set();
+  const resListeners = new Set();
+  const memListeners = new Set();
+
+  function buildPublicDisponibilidad() {
+    return state.reservas
+      .filter((r) => r.estado === "pendiente" || r.estado === "confirmado")
+      .map((r) => ({
+        id: r.id,
+        fecha: r.fecha,
+        horaInicio: r.horaInicio,
+        horaFin: r.horaFin,
+        estado: r.estado,
+        tipoUso: r.tipoUso,
+        etiquetaPublica: computeEtiquetaPublica({
+          tipoUso: r.tipoUso,
+          tituloPublico: r.tituloPublico,
+          mostrarTituloPublico: r.mostrarTituloPublico,
+          estado: r.estado
+        })
+      }))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
+  }
+
+  function sortedReservas() {
+    return [...state.reservas].sort(
+      (a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio)
+    );
+  }
+
+  function sortedMiembros() {
+    return [...state.miembros].sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }
+
+  function persistAndNotify() {
+    safeWriteStorage(state);
+    const disp = buildPublicDisponibilidad();
+    const res = sortedReservas();
+    const mem = sortedMiembros();
+    dispListeners.forEach((cb) => cb(disp));
+    resListeners.forEach((cb) => cb(res));
+    memListeners.forEach((cb) => cb(mem));
+  }
+
+  return {
+    mode: "demo",
+
+    onAuthChange(callback) {
+      authListeners.add(callback);
+      callback(currentUser);
+      return () => authListeners.delete(callback);
+    },
+
+    async loginComision(email, password) {
+      if (password !== APP_CONFIG.claveDemoComision) {
+        throw new Error(`Clave incorrecta. En Modo Demo la clave es: ${APP_CONFIG.claveDemoComision}`);
+      }
+      currentUser = { uid: "demo-comision", email: email || APP_CONFIG.emailComisionPorDefecto };
+      authListeners.forEach((cb) => cb(currentUser));
+      return currentUser;
+    },
+
+    async logoutComision() {
+      currentUser = null;
+      authListeners.forEach((cb) => cb(null));
+    },
+
+    subscribeDisponibilidadPublica(onData) {
+      dispListeners.add(onData);
+      onData(buildPublicDisponibilidad());
+      return () => dispListeners.delete(onData);
+    },
+
+    subscribeReservasPrivadas(onData) {
+      resListeners.add(onData);
+      onData(sortedReservas());
+      return () => resListeners.delete(onData);
+    },
+
+    subscribeMiembrosComision(onData) {
+      memListeners.add(onData);
+      onData(sortedMiembros());
+      return () => memListeners.delete(onData);
+    },
+
+    async crearSolicitudPublica(payload) {
+      const conflicto = state.reservas.find(
+        (ev) =>
+          ev.fecha === payload.fecha &&
+          ev.estado === "confirmado" &&
+          haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
+      );
+      if (conflicto) {
+        const err = new Error(
+          `El horario elegido se superpone con una reserva ya confirmada (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const nueva = {
+        id: `demo-${Date.now()}`,
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico || "",
+        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+        descripcion: payload.descripcion,
+        responsableNombre: payload.responsableNombre,
+        relacionGremio: payload.relacionGremio,
+        telefono: payload.telefono,
+        estado: "pendiente",
+        encargadoId: null,
+        encargadoNombre: null,
+        creadoEn: Date.now()
+      };
+
+      state.reservas.push(nueva);
+      persistAndNotify();
+      return nueva;
+    },
+
+    async confirmarSolicitud(reservaId, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón antes de confirmar.");
+      }
+      const target = state.reservas.find((r) => r.id === reservaId);
+      if (!target) throw new Error("La solicitud ya no existe.");
+
+      const conflicto = state.reservas.find(
+        (ev) =>
+          ev.id !== reservaId &&
+          ev.fecha === target.fecha &&
+          ev.estado === "confirmado" &&
+          haySuperposicion(target.horaInicio, target.horaFin, ev.horaInicio, ev.horaFin)
+      );
+
+      if (conflicto) {
+        const err = new Error(
+          `No se puede confirmar: choca con el evento confirmado de ${conflicto.responsableNombre} (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      target.estado = "confirmado";
+      target.encargadoId = encargado.id;
+      target.encargadoNombre = encargado.nombre;
+      target.confirmadoEn = Date.now();
+      target.actualizadoEn = Date.now();
+
+      persistAndNotify();
+      return { ...target };
+    },
+
+    async crearReservaDirecta(payload, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón.");
+      }
+      const conflicto = state.reservas.find(
+        (ev) =>
+          ev.fecha === payload.fecha &&
+          ev.estado === "confirmado" &&
+          haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
+      );
+      if (conflicto) {
+        const err = new Error(
+          `Conflicto horario: ya existe una reserva confirmada de ${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs.`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const nueva = {
+        id: `demo-${Date.now()}`,
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico || "",
+        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+        descripcion: payload.descripcion,
+        responsableNombre: payload.responsableNombre,
+        relacionGremio: payload.relacionGremio,
+        telefono: payload.telefono,
+        estado: "confirmado",
+        encargadoId: encargado.id,
+        encargadoNombre: encargado.nombre,
+        creadoEn: Date.now(),
+        confirmadoEn: Date.now()
+      };
+
+      state.reservas.push(nueva);
+      persistAndNotify();
+      return nueva;
+    },
+
+    async reasignarEncargado(reservaId, encargado) {
+      const target = state.reservas.find((r) => r.id === reservaId);
+      if (!target) throw new Error("Reserva no encontrada.");
+      target.encargadoId = encargado.id;
+      target.encargadoNombre = encargado.nombre;
+      target.actualizadoEn = Date.now();
+      persistAndNotify();
+    },
+
+    async rechazarOCancelarReserva(reservaId, estadoFinal = "rechazado", motivo = "") {
+      const target = state.reservas.find((r) => r.id === reservaId);
+      if (!target) return;
+      target.estado = estadoFinal;
+      target.motivoCancelacion = motivo || "";
+      target.actualizadoEn = Date.now();
+      persistAndNotify();
+    },
+
+    async agregarMiembroComision({ nombre, telefono = "", rol = "" }) {
+      const limpio = nombre.trim();
+      if (!limpio) throw new Error("El nombre es obligatorio.");
+      state.miembros.push({
+        id: `m-${Date.now()}`,
+        nombre: limpio,
+        telefono: telefono.trim(),
+        rol: rol.trim(),
+        activo: true
+      });
+      persistAndNotify();
+    },
+
+    async actualizarMiembroComision(miembroId, cambios) {
+      const m = state.miembros.find((item) => item.id === miembroId);
+      if (!m) return;
+      Object.assign(m, cambios);
+      persistAndNotify();
+    },
+
+    async eliminarMiembroComision(miembroId) {
+      state.miembros = state.miembros.filter((item) => item.id !== miembroId);
+      persistAndNotify();
+    },
+
+    async cargarMiembrosIniciales() {
+      const nuevos = APP_CONFIG.comisionInicial.map((m, idx) => ({
+        id: `m-init-${Date.now()}-${idx}`,
+        nombre: m.nombre,
+        telefono: m.telefono || "",
+        rol: m.rol || "",
+        activo: true
+      }));
+      state.miembros.push(...nuevos);
+      persistAndNotify();
+    }
+  };
+}
+</file>
+
+<file path="js/services/firebase-store.js">
+/**
+ * Adaptador real de Firebase (Firestore + Firebase Authentication) — Plan Spark ($0).
+ *
+ * Arquitectura de seguridad en 2 colecciones:
+ * - `disponibilidad/{id}`: pública (solo fecha, horario, estado y etiqueta pública).
+ * - `reservas/{id}`: privada (teléfono, nombre, descripción, relación, encargado).
+ * - `comision_miembros/{id}`: privada (lista de encargados habilitados de llave).
+ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  writeBatch,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
+  inMemoryPersistence
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import { FIREBASE_CONFIG, APP_CONFIG } from "../config.js";
+import { haySuperposicion, formatHoraVisible } from "../utils/dates.js";
+import { computeEtiquetaPublica } from "../utils/ui.js";
+
+export function createFirebaseStore() {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // En navegadores embebidos restrictivos (como Facebook IAB en modo privado),
+  // browserLocalPersistence puede fallar: hacemos fallback limpio a memoria.
+  setPersistence(auth, browserLocalPersistence).catch(() => {
+    setPersistence(auth, inMemoryPersistence).catch(() => {});
+  });
+
+  const colDisponibilidad = () => collection(db, "disponibilidad");
+  const colReservas = () => collection(db, "reservas");
+  const colMiembros = () => collection(db, "comision_miembros");
+
+  return {
+    mode: "firebase",
+
+    // =========================================================================
+    // AUTENTICACIÓN DE COMISIÓN
+    // =========================================================================
+    onAuthChange(callback) {
+      return onAuthStateChanged(auth, (user) => {
+        callback(user ? { uid: user.uid, email: user.email } : null);
+      });
+    },
+
+    async loginComision(email, password) {
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        return { uid: cred.user.uid, email: cred.user.email };
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/invalid-credential" ||
+          code === "auth/wrong-password" ||
+          code === "auth/user-not-found" ||
+          code === "auth/invalid-email"
+        ) {
+          throw new Error("Correo o clave incorrectos. Verificá los datos con la Comisión.");
+        }
+        if (code === "auth/too-many-requests") {
+          throw new Error("Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo.");
+        }
+        throw new Error("No se pudo iniciar sesión. Verificá tu conexión y configuración de Firebase.");
+      }
+    },
+
+    async logoutComision() {
+      await signOut(auth);
+    },
+
+    // =========================================================================
+    // SUSCRIPCIONES EN TIEMPO REAL
+    // =========================================================================
+
+    /**
+     * Vista Pública: lee ÚNICAMENTE la colección `disponibilidad` (sin datos privados).
+     */
+    subscribeDisponibilidadPublica(onData, onError) {
+      const q = query(colDisponibilidad(), orderBy("fecha", "asc"));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo disponibilidad:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    /**
+     * Panel Comisión: lee todas las solicitudes/reservas con datos privados completos.
+     */
+    subscribeReservasPrivadas(onData, onError) {
+      const q = query(colReservas(), orderBy("fecha", "asc"));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo reservas:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    /**
+     * Panel Comisión: lee la lista de integrantes habilitados para abrir/cerrar el salón.
+     */
+    subscribeMiembrosComision(onData, onError) {
+      const q = query(colMiembros(), orderBy("nombre", "asc"));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo miembros:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    // =========================================================================
+    // OPERACIONES PÚBLICAS
+    // =========================================================================
+
+    /**
+     * Crea una solicitud en estado PENDIENTE de forma atómica en ambas colecciones:
+     * - `reservas/{id}` (datos completos, privados)
+     * - `disponibilidad/{id}` (solo datos públicos seguros)
+     */
+    async crearSolicitudPublica(payload) {
+      // Validación contra eventos ya CONFIRMADOS ese día
+      const qDia = query(colDisponibilidad(), where("fecha", "==", payload.fecha));
+      const snapDia = await getDocs(qDia);
+      const conflicto = snapDia.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .find(
+          (ev) =>
+            ev.estado === "confirmado" &&
+            haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
+        );
+
+      if (conflicto) {
+        const err = new Error(
+          `El horario elegido se superpone con una reserva ya confirmada (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const nuevaRef = doc(colReservas());
+      const id = nuevaRef.id;
+      const dispRef = doc(db, "disponibilidad", id);
+
+      const etiquetaPublica = computeEtiquetaPublica({
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico,
+        mostrarTituloPublico: payload.mostrarTituloPublico,
+        estado: "pendiente"
+      });
+
+      const batch = writeBatch(db);
+
+      batch.set(nuevaRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico || "",
+        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+        descripcion: payload.descripcion,
+        responsableNombre: payload.responsableNombre,
+        relacionGremio: payload.relacionGremio,
+        telefono: payload.telefono,
+        estado: "pendiente",
+        encargadoId: null,
+        encargadoNombre: null,
+        creadoEn: serverTimestamp()
+      });
+
+      batch.set(dispRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        estado: "pendiente",
+        tipoUso: payload.tipoUso,
+        etiquetaPublica,
+        creadoEn: serverTimestamp()
+      });
+
+      await batch.commit();
+      return { id, ...payload, estado: "pendiente", etiquetaPublica };
+    },
+
+    // =========================================================================
+    // OPERACIONES DE LA COMISIÓN
+    // =========================================================================
+
+    /**
+     * Aprueba una solicitud PENDIENTE:
+     * 1. Exige un Encargado de Salón seleccionado.
+     * 2. Verifica nuevamente en Firestore que no exista otro evento CONFIRMADO solapado.
+     * 3. Actualiza atómicamente `reservas` y `disponibilidad`.
+     */
+    async confirmarSolicitud(reservaId, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón antes de confirmar.");
+      }
+
+      const resRef = doc(db, "reservas", reservaId);
+      const resSnap = await getDoc(resRef);
+      if (!resSnap.exists()) {
+        throw new Error("La solicitud ya no existe.");
+      }
+      const target = { id: resSnap.id, ...resSnap.data() };
+
+      // Re-validar superposición en servidor antes de confirmar
+      const qConfirmados = query(
+        colReservas(),
+        where("fecha", "==", target.fecha),
+        where("estado", "==", "confirmado")
+      );
+      const snapConfirmados = await getDocs(qConfirmados);
+      const conflicto = snapConfirmados.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .find(
+          (ev) =>
+            ev.id !== reservaId &&
+            haySuperposicion(target.horaInicio, target.horaFin, ev.horaInicio, ev.horaFin)
+        );
+
+      if (conflicto) {
+        const err = new Error(
+          `No se puede confirmar: choca con el evento confirmado de ${conflicto.responsableNombre} (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const etiquetaPublica = computeEtiquetaPublica({
+        tipoUso: target.tipoUso,
+        tituloPublico: target.tituloPublico,
+        mostrarTituloPublico: target.mostrarTituloPublico,
+        estado: "confirmado"
+      });
+
+      const batch = writeBatch(db);
+      batch.update(resRef, {
+        estado: "confirmado",
+        encargadoId: encargado.id,
+        encargadoNombre: encargado.nombre,
+        confirmadoEn: serverTimestamp(),
+        actualizadoEn: serverTimestamp()
+      });
+
+      batch.set(
+        doc(db, "disponibilidad", reservaId),
+        {
+          fecha: target.fecha,
+          horaInicio: target.horaInicio,
+          horaFin: target.horaFin,
+          estado: "confirmado",
+          tipoUso: target.tipoUso,
+          etiquetaPublica,
+          creadoEn: target.creadoEn || serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      await batch.commit();
+      return { ...target, estado: "confirmado", encargadoId: encargado.id, encargadoNombre: encargado.nombre };
+    },
+
+    /**
+     * Permite a la Comisión cargar directamente una reserva ya CONFIRMADA con encargado.
+     */
+    async crearReservaDirecta(payload, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón.");
+      }
+
+      const qConfirmados = query(
+        colReservas(),
+        where("fecha", "==", payload.fecha),
+        where("estado", "==", "confirmado")
+      );
+      const snapConfirmados = await getDocs(qConfirmados);
+      const conflicto = snapConfirmados.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .find((ev) => haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin));
+
+      if (conflicto) {
+        const err = new Error(
+          `Conflicto horario: ya existe una reserva confirmada de ${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs.`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const nuevaRef = doc(colReservas());
+      const id = nuevaRef.id;
+      const dispRef = doc(db, "disponibilidad", id);
+
+      const etiquetaPublica = computeEtiquetaPublica({
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico,
+        mostrarTituloPublico: payload.mostrarTituloPublico,
+        estado: "confirmado"
+      });
+
+      const batch = writeBatch(db);
+      batch.set(nuevaRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico || "",
+        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+        descripcion: payload.descripcion,
+        responsableNombre: payload.responsableNombre,
+        relacionGremio: payload.relacionGremio,
+        telefono: payload.telefono,
+        estado: "confirmado",
+        encargadoId: encargado.id,
+        encargadoNombre: encargado.nombre,
+        creadoEn: serverTimestamp(),
+        confirmadoEn: serverTimestamp(),
+        actualizadoEn: serverTimestamp()
+      });
+
+      batch.set(dispRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        estado: "confirmado",
+        tipoUso: payload.tipoUso,
+        etiquetaPublica,
+        creadoEn: serverTimestamp()
+      });
+
+      await batch.commit();
+      return { id, ...payload, estado: "confirmado", encargadoId: encargado.id, encargadoNombre: encargado.nombre };
+    },
+
+    /**
+     * Reasignación flexible de encargado con un solo clic sobre cualquier evento CONFIRMADO.
+     */
+    async reasignarEncargado(reservaId, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Encargado inválido.");
+      }
+      await updateDoc(doc(db, "reservas", reservaId), {
+        encargadoId: encargado.id,
+        encargadoNombre: encargado.nombre,
+        actualizadoEn: serverTimestamp()
+      });
+    },
+
+    /**
+     * Rechaza una solicitud pendiente o cancela una reserva confirmada.
+     * Conserva el registro histórico en `reservas` y libera inmediatamente el horario en `disponibilidad`.
+     */
+    async rechazarOCancelarReserva(reservaId, estadoFinal = "rechazado", motivo = "") {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "reservas", reservaId), {
+        estado: estadoFinal,
+        motivoCancelacion: motivo || "",
+        actualizadoEn: serverTimestamp()
+      });
+      batch.delete(doc(db, "disponibilidad", reservaId));
+      await batch.commit();
+    },
+
+    // =========================================================================
+    // GESTIÓN DE INTEGRANTES DE LA COMISIÓN
+    // =========================================================================
+
+    async agregarMiembroComision({ nombre, telefono = "", rol = "" }) {
+      const limpio = nombre.trim();
+      if (!limpio) throw new Error("El nombre es obligatorio.");
+      await addDoc(colMiembros(), {
+        nombre: limpio,
+        telefono: telefono.trim(),
+        rol: rol.trim(),
+        activo: true,
+        creadoEn: serverTimestamp()
+      });
+    },
+
+    async actualizarMiembroComision(miembroId, cambios) {
+      await updateDoc(doc(db, "comision_miembros", miembroId), {
+        ...cambios,
+        actualizadoEn: serverTimestamp()
+      });
+    },
+
+    async eliminarMiembroComision(miembroId) {
+      await deleteDoc(doc(db, "comision_miembros", miembroId));
+    },
+
+    async cargarMiembrosIniciales() {
+      const batch = writeBatch(db);
+      for (const m of APP_CONFIG.comisionInicial) {
+        const ref = doc(colMiembros());
+        batch.set(ref, {
+          nombre: m.nombre,
+          telefono: m.telefono || "",
+          rol: m.rol || "",
+          activo: true,
+          creadoEn: serverTimestamp()
+        });
+      }
+      await batch.commit();
+    }
+  };
+}
+</file>
+
+<file path="js/services/store.js">
+/**
+ * Fachada unificada de datos:
+ * - Si `js/config.js` tiene credenciales reales de Firebase, carga el adaptador Firebase.
+ * - Caso contrario, inicia en Modo Demo Local para probar toda la app sin configurar nada.
+ */
+
+import { isFirebaseConfigured } from "../config.js";
+import { createDemoStore } from "./demo-store.js";
+
+let storeInstance = null;
+
+export async function getStore() {
+  if (storeInstance) return storeInstance;
+
+  if (isFirebaseConfigured()) {
+    const { createFirebaseStore } = await import("./firebase-store.js");
+    storeInstance = createFirebaseStore();
+  } else {
+    storeInstance = createDemoStore();
+  }
+
+  return storeInstance;
+}
+</file>
+
+<file path="js/utils/dates.js">
+/**
+ * Utilidades de fechas, horarios, calendario mensual y detección de superposiciones.
+ * Todas las fechas se manejan en formato local "YYYY-MM-DD" para evitar desfases UTC.
+ */
+
+export const MESES_ES = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+];
+
+export const DIAS_SEMANA_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+export const DIAS_SEMANA_LARGOS = [
+  "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"
+];
+
+/**
+ * Devuelve la fecha local de hoy en formato "YYYY-MM-DD".
+ */
+export function getHoyISO() {
+  const now = new Date();
+  return formatDateISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+
+/**
+ * Formatea año, mes (1-12) y día (1-31) como "YYYY-MM-DD".
+ */
+export function formatDateISO(year, month1Based, day) {
+  const y = String(year);
+  const m = String(month1Based).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Parsea "YYYY-MM-DD" a objeto Date en hora local (mediodía para evitar DST).
+ */
+export function parseDateISO(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+}
+
+/**
+ * Suma o resta días a una fecha ISO "YYYY-MM-DD".
+ */
+export function addDaysISO(iso, deltaDays) {
+  const date = parseDateISO(iso);
+  date.setDate(date.getDate() + deltaDays);
+  return formatDateISO(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+/**
+ * Formatea una fecha ISO de forma amigable: "Sábado 14 de Marzo".
+ */
+export function formatFechaHumana(iso, incluirAnio = false) {
+  if (!iso) return "";
+  const date = parseDateISO(iso);
+  const diaSemana = DIAS_SEMANA_LARGOS[date.getDay()];
+  const dia = date.getDate();
+  const mes = MESES_ES[date.getMonth()];
+  return incluirAnio
+    ? `${diaSemana} ${dia} de ${mes} de ${date.getFullYear()}`
+    : `${diaSemana} ${dia} de ${mes}`;
+}
+
+/**
+ * Formatea una fecha corta: "14/03/2026".
+ */
+export function formatFechaCorta(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/**
+ * Convierte "HH:MM" (incluso "24:00") a minutos desde medianoche.
+ */
+export function timeToMinutes(hhmm) {
+  if (!hhmm) return 0;
+  const [h, m] = String(hhmm).split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+/**
+ * Convierte minutos desde medianoche a "HH:MM".
+ */
+export function minutesToTime(totalMin) {
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Formatea una hora para mostrar al usuario ("24:00" -> "00:00").
+ */
+export function formatHoraVisible(hhmm) {
+  return hhmm === "24:00" ? "00:00" : hhmm;
+}
+
+/**
+ * Genera lista de opciones de hora en pasos de 30 minutos.
+ * @param {number} startHour - ej. 8
+ * @param {number} endHour - ej. 24
+ * @param {boolean} isEndSelector - si true, incluye el cierre (24:00) y omite la primera media hora
+ */
+export function generarOpcionesHorario(startHour = 8, endHour = 24, isEndSelector = false) {
+  const opciones = [];
+  const startMin = startHour * 60 + (isEndSelector ? 30 : 0);
+  const endMin = endHour * 60 - (isEndSelector ? 0 : 30);
+
+  for (let m = startMin; m <= endMin; m += 30) {
+    const value = minutesToTime(m);
+    const label = value === "24:00" ? "00:00 (medianoche)" : `${value} hs`;
+    opciones.push({ value, label });
+  }
+  return opciones;
+}
+
+/**
+ * Verifica si dos franjas horarias [inicioA, finA) y [inicioB, finB) se superponen.
+ * Eventos consecutivos (ej. 10:00-14:00 y 14:00-18:00) NO se superponen.
+ */
+export function haySuperposicion(inicioA, finA, inicioB, finB) {
+  const a1 = timeToMinutes(inicioA);
+  const a2 = timeToMinutes(finA);
+  const b1 = timeToMinutes(inicioB);
+  const b2 = timeToMinutes(finB);
+  return a1 < b2 && a2 > b1;
+}
+
+/**
+ * Busca eventos que se superponen en la misma fecha, excluyendo opcionalmente un ID.
+ */
+export function buscarConflictos(lista, fecha, horaInicio, horaFin, options = {}) {
+  const { soloEstado = null, excluirId = null } = options;
+  return lista.filter((item) => {
+    if (!item || item.fecha !== fecha) return false;
+    if (excluirId && item.id === excluirId) return false;
+    if (soloEstado && item.estado !== soloEstado) return false;
+    return haySuperposicion(horaInicio, horaFin, item.horaInicio, item.horaFin);
+  });
+}
+
+/**
+ * Calcula los huecos libres de un día en base a las reservas activas (confirmadas o pendientes).
+ * Devuelve bloques de al menos `minDuracion` minutos.
+ */
+export function calcularFranjasLibres(eventosDelDia, apertura = 8, cierre = 24, minDuracion = 60) {
+  const inicioDia = apertura * 60;
+  const finDia = cierre * 60;
+
+  // Solo consideramos confirmados como bloqueos estrictos; también devolvemos
+  // si una franja libre coincide parcialmente con algún pendiente.
+  const confirmados = eventosDelDia
+    .filter((e) => e.estado === "confirmado")
+    .map((e) => ({
+      start: Math.max(inicioDia, timeToMinutes(e.horaInicio)),
+      end: Math.min(finDia, timeToMinutes(e.horaFin))
+    }))
+    .filter((r) => r.end > r.start)
+    .sort((a, b) => a.start - b.start);
+
+  // Fusionar intervalos confirmados adyacentes/solapados
+  const ocupados = [];
+  for (const r of confirmados) {
+    if (!ocupados.length || r.start > ocupados[ocupados.length - 1].end) {
+      ocupados.push({ ...r });
+    } else {
+      ocupados[ocupados.length - 1].end = Math.max(ocupados[ocupados.length - 1].end, r.end);
+    }
+  }
+
+  const libres = [];
+  let cursor = inicioDia;
+  for (const b of ocupados) {
+    if (b.start - cursor >= minDuracion) {
+      libres.push({
+        horaInicio: minutesToTime(cursor),
+        horaFin: minutesToTime(b.start)
+      });
+    }
+    cursor = Math.max(cursor, b.end);
+  }
+  if (finDia - cursor >= minDuracion) {
+    libres.push({
+      horaInicio: minutesToTime(cursor),
+      horaFin: minutesToTime(finDia)
+    });
+  }
+
+  return libres;
+}
+
+/**
+ * Construye la grilla de días de un mes (empezando en Lunes) para renderizar el calendario.
+ */
+export function construirGrillaMes(year, month0Based) {
+  const primerDia = new Date(year, month0Based, 1);
+  const ultimoDia = new Date(year, month0Based + 1, 0);
+  const diasEnMes = ultimoDia.getDate();
+
+  // Convertir getDay() (0=Dom..6=Sab) a índice Lunes=0..Dom=6
+  const offsetInicio = (primerDia.getDay() + 6) % 7;
+
+  const celdas = [];
+  for (let i = 0; i < offsetInicio; i++) {
+    celdas.push({ empty: true });
+  }
+  for (let d = 1; d <= diasEnMes; d++) {
+    celdas.push({
+      empty: false,
+      day: d,
+      iso: formatDateISO(year, month0Based + 1, d)
+    });
+  }
+  while (celdas.length % 7 !== 0) {
+    celdas.push({ empty: true });
+  }
+  return celdas;
+}
+
+/**
+ * Devuelve un resumen de estado del día para colorear el calendario mensual.
+ * Estados posibles: 'libre' | 'pendiente' | 'parcial' | 'completo'
+ */
+export function evaluarEstadoDia(eventosDelDia, apertura = 8, cierre = 24, minDuracion = 60) {
+  if (!eventosDelDia || eventosDelDia.length === 0) return "libre";
+  const confirmados = eventosDelDia.filter((e) => e.estado === "confirmado");
+  const pendientes = eventosDelDia.filter((e) => e.estado === "pendiente");
+
+  if (confirmados.length === 0 && pendientes.length > 0) {
+    return "pendiente";
+  }
+
+  const libres = calcularFranjasLibres(eventosDelDia, apertura, cierre, minDuracion);
+  if (libres.length === 0) {
+    return "completo";
+  }
+
+  return "parcial";
+}
+</file>
+
+<file path="js/utils/ui.js">
+/**
+ * Utilidades de interfaz (UI): escape XSS, notificaciones Toast,
+ * diálogo de confirmación propio (compatible con navegador interno de Facebook)
+ * y generador de enlaces WhatsApp.
+ */
+
+import { formatFechaHumana, formatHoraVisible } from "./dates.js";
+
+/**
+ * Escapa texto para evitar inyección HTML/XSS en plantillas dinámicas.
+ */
+export function escapeHTML(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Limpia un número telefónico dejándolo solo con dígitos para enlaces wa.me.
+ */
+export function limpiarTelefono(tel) {
+  return String(tel || "").replace(/\D+/g, "");
+}
+
+/**
+ * Construye una URL segura de WhatsApp compatible con Facebook In-App Browser.
+ */
+export function buildWhatsAppURL(numero, mensaje) {
+  const digits = limpiarTelefono(numero);
+  if (!digits) return "#";
+  return `https://wa.me/${digits}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/**
+ * Mensaje pre-armado para que un afiliado/vecino avise a la comisión de su solicitud.
+ */
+export function buildMensajeSolicitudComision(reserva, nombreSalon) {
+  const tipo = reserva.tipoUso === "taller" ? "Taller / Actividad" : "Evento privado";
+  return [
+    `Hola Comisión! Acabo de solicitar turno para el ${nombreSalon}:`,
+    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
+    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
+    `• Uso: ${tipo}`,
+    `• Actividad: ${reserva.descripcion}`,
+    `• Responsable: ${reserva.responsableNombre} (${reserva.relacionGremio})`,
+    `Quedo a la espera de la confirmación. ¡Gracias!`
+  ].join("\n");
+}
+
+/**
+ * Mensaje pre-armado para que la comisión avise al solicitante que su reserva fue confirmada.
+ */
+export function buildMensajeConfirmacionCliente(reserva, nombreSalon) {
+  return [
+    `Hola ${reserva.responsableNombre}! Te confirmamos tu reserva en el ${nombreSalon}:`,
+    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
+    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
+    `• Encargado de salón (llave y apertura): ${reserva.encargadoNombre}`,
+    `Cualquier cambio avisanos con anticipación. ¡Saludos!`
+  ].join("\n");
+}
+
+/**
+ * Muestra una notificación Toast no bloqueante.
+ * @param {string} message
+ * @param {'info'|'success'|'warning'|'error'} type
+ * @param {number} duration
+ */
+export function showToast(message, type = "info", duration = 3600) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `toast toast--${type}`;
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => toast.remove(), 260);
+  }, duration);
+}
+
+/**
+ * Abre un modal por su elemento o ID y gestiona el bloqueo de scroll.
+ */
+export function openModal(modalOrId) {
+  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+  if (!el) return;
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add("is-open"));
+  document.body.classList.add("modal-open");
+}
+
+/**
+ * Cierra un modal por su elemento o ID.
+ */
+export function closeModal(modalOrId) {
+  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+  if (!el) return;
+  el.classList.remove("is-open");
+  setTimeout(() => {
+    el.hidden = true;
+    const anyOpen = document.querySelector(".modal-backdrop.is-open");
+    if (!anyOpen) document.body.classList.remove("modal-open");
+  }, 180);
+}
+
+/**
+ * Diálogo de confirmación accesible propio (evita window.confirm() que falla en Facebook IAB).
+ * Devuelve Promise<{ confirmed: boolean, inputValue: string }>
+ */
+export function confirmDialog({
+  title = "Confirmar acción",
+  message = "",
+  confirmText = "Confirmar",
+  cancelText = "Cancelar",
+  danger = false,
+  showInput = false,
+  inputLabel = "",
+  inputPlaceholder = ""
+}) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("modal-confirm");
+    const titleEl = document.getElementById("confirm-title");
+    const msgEl = document.getElementById("confirm-message");
+    const inputWrap = document.getElementById("confirm-input-wrap");
+    const inputLabelEl = document.getElementById("confirm-input-label");
+    const inputEl = document.getElementById("confirm-input");
+    const btnCancel = document.getElementById("confirm-cancel-btn");
+    const btnOk = document.getElementById("confirm-ok-btn");
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+    btnCancel.textContent = cancelText;
+    btnOk.textContent = confirmText;
+    btnOk.className = danger ? "btn btn--danger" : "btn btn--primary";
+
+    if (showInput) {
+      inputWrap.hidden = false;
+      inputLabelEl.textContent = inputLabel;
+      inputEl.placeholder = inputPlaceholder;
+      inputEl.value = "";
+    } else {
+      inputWrap.hidden = true;
+      inputEl.value = "";
+    }
+
+    const cleanup = (confirmed) => {
+      btnCancel.removeEventListener("click", onCancel);
+      btnOk.removeEventListener("click", onOk);
+      modal.removeEventListener("click", onBackdrop);
+      closeModal(modal);
+      resolve({ confirmed, inputValue: inputEl.value.trim() });
+    };
+
+    const onCancel = () => cleanup(false);
+    const onOk = () => cleanup(true);
+    const onBackdrop = (e) => {
+      if (e.target === modal) cleanup(false);
+    };
+
+    btnCancel.addEventListener("click", onCancel);
+    btnOk.addEventListener("click", onOk);
+    modal.addEventListener("click", onBackdrop);
+
+    openModal(modal);
+    if (showInput) {
+      setTimeout(() => inputEl.focus(), 120);
+    }
+  });
+}
+
+/**
+ * Calcula la etiqueta pública segura (sin exponer datos personales) para mostrar en el calendario.
+ */
+export function computeEtiquetaPublica({ tipoUso, tituloPublico, mostrarTituloPublico, estado }) {
+  if (tipoUso === "taller") {
+    const limpio = String(tituloPublico || "").trim();
+    if (mostrarTituloPublico && limpio) {
+      return limpio.slice(0, 70);
+    }
+    return estado === "confirmado" ? "Taller / Actividad" : "Solicitud de taller";
+  }
+  return estado === "confirmado" ? "Ocupado" : "Pendiente de confirmación";
+}
+</file>
+
+<file path="js/views/admin-view.js">
+/**
+ * PANEL DE LA COMISIÓN (Acceso protegido con credenciales).
+ * - Pestaña 1: Pedidos PENDIENTES -> exige seleccionar Encargado de Salón + valida superposición.
+ * - Pestaña 2: Calendario Interno Completo -> muestra datos del cliente, llave destacada y
+ *   REASIGNACIÓN FLEXIBLE de encargado con un solo clic + carga directa de reserva.
+ * - Pestaña 3: Gestión de Integrantes de la Comisión habilitados para abrir y cerrar el salón.
+ */
+
+import { APP_CONFIG } from "../config.js";
+import {
+  MESES_ES,
+  DIAS_SEMANA_CORTOS,
+  getHoyISO,
+  parseDateISO,
+  formatFechaHumana,
+  formatHoraVisible,
+  generarOpcionesHorario,
+  timeToMinutes,
+  buscarConflictos,
+  construirGrillaMes
+} from "../utils/dates.js";
+import {
+  escapeHTML,
+  buildWhatsAppURL,
+  buildMensajeConfirmacionCliente,
+  showToast,
+  confirmDialog,
+  openModal,
+  closeModal
+} from "../utils/ui.js";
+
+export function createAdminView({ store }) {
+  const hoy = getHoyISO();
+  const hoyDate = parseDateISO(hoy);
+
+  const state = {
+    reservas: [],
+    miembros: [],
+    activeTab: "pendientes", // 'pendientes' | 'calendario' | 'integrantes'
+    viewYear: hoyDate.getFullYear(),
+    viewMonth: hoyDate.getMonth(),
+    selectedDate: null, // null = ver próximos confirmados; 'YYYY-MM-DD' = filtrar ese día
+    filtroEstado: "proximos", // 'proximos' | 'todos_confirmados' | 'historial'
+    filtroEncargadoId: "todos",
+    ultimaConfirmada: null
+  };
+
+  const els = {
+    pendingCountBadge: document.getElementById("admin-pending-badge"),
+    confirmedCountStat: document.getElementById("admin-stat-confirmed"),
+    pendingCountStat: document.getElementById("admin-stat-pending"),
+    membersCountStat: document.getElementById("admin-stat-members"),
+
+    tabButtons: document.querySelectorAll("[data-admin-tab]"),
+    tabPendientes: document.getElementById("admin-tab-pendientes"),
+    tabCalendario: document.getElementById("admin-tab-calendario"),
+    tabIntegrantes: document.getElementById("admin-tab-integrantes"),
+
+    // Banner rápido post-confirmación para avisar al solicitante por WhatsApp
+    waNotifyBanner: document.getElementById("admin-wa-notify"),
+
+    // Pendientes
+    pendingList: document.getElementById("admin-pending-list"),
+
+    // Calendario interno
+    monthLabel: document.getElementById("adm-month-label"),
+    calendarGrid: document.getElementById("adm-calendar-grid"),
+    btnPrevMonth: document.getElementById("adm-prev-month"),
+    btnNextMonth: document.getElementById("adm-next-month"),
+    btnClearDate: document.getElementById("adm-clear-date-btn"),
+    filtroEstadoSelect: document.getElementById("adm-filter-estado"),
+    filtroEncargadoSelect: document.getElementById("adm-filter-encargado"),
+    internalTitle: document.getElementById("adm-internal-title"),
+    internalList: document.getElementById("adm-internal-list"),
+    btnNewDirect: document.getElementById("adm-new-direct-btn"),
+
+    // Integrantes
+    formMiembro: document.getElementById("form-miembro"),
+    inputMiembroNombre: document.getElementById("miembro-nombre"),
+    inputMiembroRol: document.getElementById("miembro-rol"),
+    inputMiembroTel: document.getElementById("miembro-tel"),
+    miembrosList: document.getElementById("admin-miembros-list"),
+
+    // Modal reserva directa de comisión
+    modalDirecta: document.getElementById("modal-reserva-directa"),
+    formDirecta: document.getElementById("form-reserva-directa"),
+    dirFecha: document.getElementById("dir-fecha"),
+    dirInicio: document.getElementById("dir-hora-inicio"),
+    dirFin: document.getElementById("dir-hora-fin"),
+    dirTipo: document.getElementById("dir-tipo-uso"),
+    dirTituloWrap: document.getElementById("dir-taller-extra"),
+    dirTitulo: document.getElementById("dir-titulo-publico"),
+    dirDescripcion: document.getElementById("dir-descripcion"),
+    dirNombre: document.getElementById("dir-nombre"),
+    dirRelacion: document.getElementById("dir-relacion"),
+    dirTel: document.getElementById("dir-telefono"),
+    dirEncargado: document.getElementById("dir-encargado"),
+    dirAlert: document.getElementById("dir-overlap-alert"),
+    dirSubmit: document.getElementById("dir-submit-btn")
+  };
+
+  function getMiembrosActivos() {
+    return state.miembros.filter((m) => m.activo !== false);
+  }
+
+  function populateDirectTimeSelects() {
+    const inicioOpts = generarOpcionesHorario(
+      APP_CONFIG.horarioApertura,
+      APP_CONFIG.horarioCierre,
+      false
+    );
+    const finOpts = generarOpcionesHorario(
+      APP_CONFIG.horarioApertura,
+      APP_CONFIG.horarioCierre,
+      true
+    );
+    els.dirInicio.innerHTML = inicioOpts
+      .map((o) => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+    els.dirFin.innerHTML = finOpts
+      .map((o) => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    els.tabButtons.forEach((btn) => {
+      const active = btn.dataset.adminTab === tabName;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    els.tabPendientes.hidden = tabName !== "pendientes";
+    els.tabCalendario.hidden = tabName !== "calendario";
+    els.tabIntegrantes.hidden = tabName !== "integrantes";
+  }
+
+  function renderStats() {
+    const pendientes = state.reservas.filter((r) => r.estado === "pendiente");
+    const confirmadosProximos = state.reservas.filter(
+      (r) => r.estado === "confirmado" && r.fecha >= hoy
+    );
+    const activos = getMiembrosActivos();
+
+    els.pendingCountStat.textContent = String(pendientes.length);
+    els.confirmedCountStat.textContent = String(confirmadosProximos.length);
+    els.membersCountStat.textContent = String(activos.length);
+
+    if (pendientes.length > 0) {
+      els.pendingCountBadge.hidden = false;
+      els.pendingCountBadge.textContent = String(pendientes.length);
+    } else {
+      els.pendingCountBadge.hidden = true;
+    }
+  }
+
+  function renderWhatsAppNotifyBanner() {
+    if (!state.ultimaConfirmada) {
+      els.waNotifyBanner.hidden = true;
+      return;
+    }
+    const r = state.ultimaConfirmada;
+    const waUrl = buildWhatsAppURL(
+      r.telefono,
+      buildMensajeConfirmacionCliente(r, APP_CONFIG.nombreSalon)
+    );
+    els.waNotifyBanner.hidden = false;
+    els.waNotifyBanner.innerHTML = `
+      <div class="notify-banner__text">
+        <strong>Reserva confirmada para ${escapeHTML(r.responsableNombre)}</strong>
+        <span>${formatFechaHumana(r.fecha)} · ${formatHoraVisible(r.horaInicio)}–${formatHoraVisible(r.horaFin)} hs · Llave: ${escapeHTML(r.encargadoNombre)}</span>
+      </div>
+      <div class="notify-banner__actions">
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--sm">
+          Avisar por WhatsApp
+        </a>
+        <button type="button" class="btn btn--ghost btn--sm" data-dismiss-notify>Cerrar</button>
+      </div>
+    `;
+  }
+
+  // ===========================================================================
+  // PESTAÑA 1: PENDIENTES DE APROBACIÓN
+  // ===========================================================================
+
+  function renderPendientes() {
+    const pendientes = state.reservas.filter((r) => r.estado === "pendiente");
+    const activos = getMiembrosActivos();
+
+    if (pendientes.length === 0) {
+      els.pendingList.innerHTML = `
+        <div class="empty-card">
+          <div class="empty-card__icon">✓</div>
+          <h3>No hay pedidos pendientes</h3>
+          <p>Todas las solicitudes del salón fueron revisadas.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const sinEncargadosWarning =
+      activos.length === 0
+        ? `<div class="inline-alert inline-alert--warning">
+            Primero agregá integrantes en la pestaña <strong>Integrantes</strong> para poder asignar un Encargado de Salón al aprobar.
+           </div>`
+        : "";
+
+    const cards = pendientes.map((r) => {
+      const conflictos = buscarConflictos(state.reservas, r.fecha, r.horaInicio, r.horaFin, {
+        soloEstado: "confirmado",
+        excluirId: r.id
+      });
+      const tieneConflicto = conflictos.length > 0;
+
+      const conflictHTML = tieneConflicto
+        ? `<div class="inline-alert inline-alert--error">
+            <strong>Conflicto horario detectado:</strong> se superpone con la reserva confirmada de
+            <em>${escapeHTML(conflictos[0].responsableNombre)}</em>
+            (${formatHoraVisible(conflictos[0].horaInicio)} a ${formatHoraVisible(conflictos[0].horaFin)} hs).
+            No puede aprobarse en este horario.
+          </div>`
+        : "";
+
+      const miembrosOptions = [
+        `<option value="">-- Seleccionar Encargado de Salón (llave) --</option>`,
+        ...activos.map(
+          (m) =>
+            `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nombre)}${m.rol ? ` (${escapeHTML(m.rol)})` : ""}</option>`
+        )
+      ].join("");
+
+      const waCliente = buildWhatsAppURL(
+        r.telefono,
+        `Hola ${r.responsableNombre}, te escribimos desde la Comisión del ${APP_CONFIG.nombreSalon} por tu solicitud del ${formatFechaHumana(r.fecha)} (${formatHoraVisible(r.horaInicio)} a ${formatHoraVisible(r.horaFin)} hs).`
+      );
+
+      const tipoLabel = r.tipoUso === "taller" ? "Taller / Actividad" : "Evento privado";
+
+      return `
+        <article class="request-card ${tieneConflicto ? "request-card--conflict" : ""}" data-reserva-id="${escapeHTML(r.id)}">
+          <div class="request-card__top">
+            <div>
+              <div class="request-card__date">${escapeHTML(formatFechaHumana(r.fecha, true))}</div>
+              <div class="request-card__time">
+                ${formatHoraVisible(r.horaInicio)} a ${formatHoraVisible(r.horaFin)} hs · ${tipoLabel}
+              </div>
+            </div>
+            <span class="badge badge--pending">Pendiente</span>
+          </div>
+
+          <div class="request-card__details">
+            ${
+              r.tipoUso === "taller" && r.tituloPublico
+                ? `<div class="detail-line"><strong>Título público:</strong> ${escapeHTML(r.tituloPublico)}</div>`
+                : ""
+            }
+            <div class="detail-line"><strong>Actividad:</strong> ${escapeHTML(r.descripcion)}</div>
+            <div class="detail-line">
+              <strong>Solicitante:</strong> ${escapeHTML(r.responsableNombre)}
+              <span class="chip chip--neutral">${escapeHTML(r.relacionGremio)}</span>
+            </div>
+            <div class="detail-line">
+              <strong>WhatsApp:</strong>
+              <a class="link-whatsapp" href="${waCliente}" target="_blank" rel="noopener noreferrer">
+                ${escapeHTML(r.telefono)} (Escribir ↗)
+              </a>
+            </div>
+          </div>
+
+          ${conflictHTML}
+
+          <div class="request-card__approval">
+            <label class="field-label" for="enc-${escapeHTML(r.id)}">
+              Encargado de Salón (llave, verificación y cierre) *
+            </label>
+            <select
+              id="enc-${escapeHTML(r.id)}"
+              class="input-control"
+              data-encargado-select="${escapeHTML(r.id)}"
+              ${tieneConflicto || activos.length === 0 ? "disabled" : ""}
+            >
+              ${miembrosOptions}
+            </select>
+
+            <div class="request-card__actions">
+              <button
+                type="button"
+                class="btn btn--success"
+                data-action="confirmar"
+                data-id="${escapeHTML(r.id)}"
+                ${tieneConflicto || activos.length === 0 ? "disabled" : ""}
+              >
+                Confirmar reserva
+              </button>
+              <button
+                type="button"
+                class="btn btn--danger-outline"
+                data-action="rechazar"
+                data-id="${escapeHTML(r.id)}"
+              >
+                Rechazar
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    });
+
+    els.pendingList.innerHTML = sinEncargadosWarning + cards.join("");
+  }
+
+  // ===========================================================================
+  // PESTAÑA 2: CALENDARIO INTERNO COMPLETO + REASIGNACIÓN EN 1 CLIC
+  // ===========================================================================
+
+  function renderFiltroEncargado() {
+    const prev = state.filtroEncargadoId;
+    const opts = [
+      `<option value="todos">Todos los encargados</option>`,
+      ...state.miembros.map(
+        (m) => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nombre)}</option>`
+      )
+    ];
+    els.filtroEncargadoSelect.innerHTML = opts.join("");
+    els.filtroEncargadoSelect.value =
+      prev === "todos" || state.miembros.some((m) => m.id === prev) ? prev : "todos";
+  }
+
+  function renderInternalCalendar() {
+    els.monthLabel.textContent = `${MESES_ES[state.viewMonth]} ${state.viewYear}`;
+    const celdas = construirGrillaMes(state.viewYear, state.viewMonth);
+
+    const headerHTML = DIAS_SEMANA_CORTOS.map(
+      (d) => `<div class="cal-weekday" aria-hidden="true">${d}</div>`
+    ).join("");
+
+    const daysHTML = celdas
+      .map((cell) => {
+        if (cell.empty) {
+          return `<div class="cal-day cal-day--empty" aria-hidden="true"></div>`;
+        }
+        const delDia = state.reservas.filter(
+          (r) => r.fecha === cell.iso && (r.estado === "confirmado" || r.estado === "pendiente")
+        );
+        const confirmados = delDia.filter((r) => r.estado === "confirmado");
+        const pendientes = delDia.filter((r) => r.estado === "pendiente");
+
+        const isToday = cell.iso === hoy;
+        const isSelected = cell.iso === state.selectedDate;
+        const classes = [
+          "cal-day",
+          confirmados.length > 0 ? "cal-day--parcial" : pendientes.length > 0 ? "cal-day--pendiente" : "cal-day--libre",
+          isToday ? "cal-day--today" : "",
+          isSelected ? "cal-day--selected" : ""
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        const dots = [];
+        if (confirmados.length > 0) {
+          dots.push(`<span class="dot dot--confirmed" title="${confirmados.length} confirmado(s)"></span>`);
+        }
+        if (pendientes.length > 0) {
+          dots.push(`<span class="dot dot--pending" title="${pendientes.length} pendiente(s)"></span>`);
+        }
+
+        return `
+          <button
+            type="button"
+            class="${classes}"
+            data-adm-date="${cell.iso}"
+            aria-pressed="${isSelected}"
+          >
+            <span class="cal-day__num">${cell.day}</span>
+            <span class="cal-day__dots">${dots.join("")}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.calendarGrid.innerHTML = headerHTML + daysHTML;
+  }
+
+  function renderInternalList() {
+    let lista = [...state.reservas];
+
+    if (state.selectedDate) {
+      lista = lista.filter((r) => r.fecha === state.selectedDate);
+      els.internalTitle.textContent = `Agenda interna: ${formatFechaHumana(state.selectedDate, true)}`;
+      els.btnClearDate.hidden = false;
+    } else {
+      els.btnClearDate.hidden = true;
+      if (state.filtroEstado === "proximos") {
+        lista = lista.filter((r) => r.estado === "confirmado" && r.fecha >= hoy);
+        els.internalTitle.textContent = "Próximos eventos confirmados";
+      } else if (state.filtroEstado === "todos_confirmados") {
+        lista = lista.filter((r) => r.estado === "confirmado");
+        els.internalTitle.textContent = "Todos los eventos confirmados";
+      } else {
+        lista = lista.filter((r) => r.estado === "rechazado" || r.estado === "cancelado");
+        els.internalTitle.textContent = "Historial de rechazados y cancelados";
+      }
+    }
+
+    if (state.filtroEncargadoId !== "todos") {
+      lista = lista.filter((r) => r.encargadoId === state.filtroEncargadoId);
+    }
+
+    if (lista.length === 0) {
+      els.internalList.innerHTML = `
+        <div class="empty-card">
+          <p>No hay eventos para los filtros seleccionados.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const activos = getMiembrosActivos();
+
+    els.internalList.innerHTML = lista
+      .map((r) => {
+        const isConfirmado = r.estado === "confirmado";
+        const isPendiente = r.estado === "pendiente";
+
+        const badgeMap = {
+          confirmado: `<span class="badge badge--confirmed">Confirmado</span>`,
+          pendiente: `<span class="badge badge--pending">Pendiente</span>`,
+          rechazado: `<span class="badge badge--muted">Rechazado</span>`,
+          cancelado: `<span class="badge badge--muted">Cancelado</span>`
+        };
+
+        const waUrl = buildWhatsAppURL(
+          r.telefono,
+          isConfirmado
+            ? buildMensajeConfirmacionCliente(r, APP_CONFIG.nombreSalon)
+            : `Hola ${r.responsableNombre}, te escribimos desde la Comisión del ${APP_CONFIG.nombreSalon}.`
+        );
+
+        // Opciones para reasignación flexible en 1 clic
+        let keyholderBlock = "";
+        if (isConfirmado) {
+          const encargadoActualInactivo =
+            r.encargadoId && !activos.some((m) => m.id === r.encargadoId);
+          const opcionesEncargado = [
+            ...(encargadoActualInactivo
+              ? [
+                  `<option value="${escapeHTML(r.encargadoId)}" selected>${escapeHTML(r.encargadoNombre)} (inactivo)</option>`
+                ]
+              : []),
+            ...activos.map(
+              (m) =>
+                `<option value="${escapeHTML(m.id)}" ${m.id === r.encargadoId ? "selected" : ""}>${escapeHTML(m.nombre)}</option>`
+            )
+          ].join("");
+
+          keyholderBlock = `
+            <div class="keyholder-box">
+              <div class="keyholder-box__current">
+                <span class="keyholder-icon" aria-hidden="true">🔑</span>
+                <div>
+                  <span class="keyholder-label">Encargado de llave ese día</span>
+                  <strong class="keyholder-name">${escapeHTML(r.encargadoNombre || "Sin asignar")}</strong>
+                </div>
+              </div>
+              <div class="keyholder-box__reassign">
+                <label class="sr-only" for="reassign-${escapeHTML(r.id)}">Reasignar encargado</label>
+                <select
+                  id="reassign-${escapeHTML(r.id)}"
+                  class="input-control input-control--sm"
+                  data-action="reasignar"
+                  data-id="${escapeHTML(r.id)}"
+                  title="Cambiar encargado al instante"
+                >
+                  ${opcionesEncargado}
+                </select>
+              </div>
+            </div>
+          `;
+        } else if (r.motivoCancelacion) {
+          keyholderBlock = `<div class="detail-line detail-line--muted"><strong>Motivo:</strong> ${escapeHTML(r.motivoCancelacion)}</div>`;
+        }
+
+        const footerActions = isConfirmado
+          ? `
+            <div class="internal-card__actions">
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--sm">
+                WhatsApp cliente
+              </a>
+              <button type="button" class="btn btn--danger-outline btn--sm" data-action="cancelar" data-id="${escapeHTML(r.id)}">
+                Cancelar evento
+              </button>
+            </div>
+          `
+          : isPendiente
+            ? `
+              <div class="internal-card__actions">
+                <button type="button" class="btn btn--primary btn--sm" data-action="ir-pendientes">
+                  Revisar en Pendientes →
+                </button>
+              </div>
+            `
+            : "";
+
+        return `
+          <article class="internal-card internal-card--${escapeHTML(r.estado)}">
+            <div class="internal-card__header">
+              <div>
+                <div class="internal-card__date">${escapeHTML(formatFechaHumana(r.fecha, true))}</div>
+                <div class="internal-card__time">
+                  ${formatHoraVisible(r.horaInicio)} – ${formatHoraVisible(r.horaFin)} hs ·
+                  ${r.tipoUso === "taller" ? "Taller / Actividad" : "Evento privado"}
+                </div>
+              </div>
+              ${badgeMap[r.estado] || ""}
+            </div>
+
+            ${keyholderBlock}
+
+            <div class="internal-card__body">
+              ${
+                r.tipoUso === "taller" && r.tituloPublico
+                  ? `<div class="detail-line"><strong>Título público:</strong> ${escapeHTML(r.tituloPublico)}</div>`
+                  : ""
+              }
+              <div class="detail-line"><strong>Descripción:</strong> ${escapeHTML(r.descripcion)}</div>
+              <div class="detail-line">
+                <strong>Cliente:</strong> ${escapeHTML(r.responsableNombre)}
+                <span class="chip chip--neutral">${escapeHTML(r.relacionGremio)}</span>
+                · <span class="tel-text">${escapeHTML(r.telefono)}</span>
+              </div>
+            </div>
+
+            ${footerActions}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  // ===========================================================================
+  // PESTAÑA 3: INTEGRANTES DE LA COMISIÓN
+  // ===========================================================================
+
+  function renderMiembros() {
+    if (state.miembros.length === 0) {
+      els.miembrosList.innerHTML = `
+        <div class="empty-card">
+          <h3>Sin integrantes cargados</h3>
+          <p>Agregá los miembros de la comisión habilitados para abrir y cerrar el salón.</p>
+          <button type="button" class="btn btn--secondary" data-action="cargar-iniciales">
+            Cargar lista inicial de ejemplo
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    els.miembrosList.innerHTML = state.miembros
+      .map((m) => {
+        const activo = m.activo !== false;
+        const eventosAsignados = state.reservas.filter(
+          (r) => r.estado === "confirmado" && r.fecha >= hoy && r.encargadoId === m.id
+        ).length;
+
+        return `
+          <div class="member-card ${activo ? "" : "member-card--inactive"}">
+            <div class="member-card__info">
+              <div class="member-card__name">
+                <strong>${escapeHTML(m.nombre)}</strong>
+                ${m.rol ? `<span class="chip chip--neutral">${escapeHTML(m.rol)}</span>` : ""}
+                <span class="badge ${activo ? "badge--available" : "badge--muted"}">
+                  ${activo ? "Habilitado" : "Inactivo"}
+                </span>
+              </div>
+              <div class="member-card__meta">
+                ${m.telefono ? `Tel: ${escapeHTML(m.telefono)} · ` : ""}
+                Próximas llaves asignadas: <strong>${eventosAsignados}</strong>
+              </div>
+            </div>
+            <div class="member-card__actions">
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                data-member-toggle="${escapeHTML(m.id)}"
+                data-member-activo="${activo}"
+              >
+                ${activo ? "Pausar" : "Activar"}
+              </button>
+              <button
+                type="button"
+                class="btn btn--danger-outline btn--sm"
+                data-member-delete="${escapeHTML(m.id)}"
+                data-member-name="${escapeHTML(m.nombre)}"
+              >
+                Quitar
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // ===========================================================================
+  // MODAL: NUEVA RESERVA DIRECTA DE COMISIÓN
+  // ===========================================================================
+
+  function openDirectBookingModal() {
+    const activos = getMiembrosActivos();
+    if (activos.length === 0) {
+      showToast("Primero cargá al menos un integrante de la comisión.", "warning");
+      switchTab("integrantes");
+      return;
+    }
+
+    els.formDirecta.reset();
+    els.dirFecha.min = hoy;
+    els.dirFecha.value = state.selectedDate && state.selectedDate >= hoy ? state.selectedDate : hoy;
+    els.dirInicio.value = "14:00";
+    els.dirFin.value = "18:00";
+    els.dirTipo.value = "privado";
+    els.dirTituloWrap.hidden = true;
+
+    els.dirEncargado.innerHTML = [
+      `<option value="">-- Seleccionar Encargado de Salón --</option>`,
+      ...activos.map(
+        (m) => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.nombre)}</option>`
+      )
+    ].join("");
+
+    validateDirectBooking();
+    openModal(els.modalDirecta);
+  }
+
+  function validateDirectBooking() {
+    const fecha = els.dirFecha.value;
+    const inicio = els.dirInicio.value;
+    const fin = els.dirFin.value;
+
+    if (!fecha || timeToMinutes(fin) <= timeToMinutes(inicio)) {
+      els.dirAlert.hidden = false;
+      els.dirAlert.className = "inline-alert inline-alert--error";
+      els.dirAlert.textContent = "Verificá la fecha y que la hora de fin sea posterior al inicio.";
+      els.dirSubmit.disabled = true;
+      return false;
+    }
+
+    const choques = buscarConflictos(state.reservas, fecha, inicio, fin, {
+      soloEstado: "confirmado"
+    });
+    if (choques.length > 0) {
+      els.dirAlert.hidden = false;
+      els.dirAlert.className = "inline-alert inline-alert--error";
+      els.dirAlert.textContent = `Conflicto: ya hay una reserva confirmada de ${formatHoraVisible(choques[0].horaInicio)} a ${formatHoraVisible(choques[0].horaFin)} hs (${choques[0].responsableNombre}).`;
+      els.dirSubmit.disabled = true;
+      return false;
+    }
+
+    els.dirAlert.hidden = false;
+    els.dirAlert.className = "inline-alert inline-alert--success";
+    els.dirAlert.textContent = "Horario libre de conflictos confirmados.";
+    els.dirSubmit.disabled = false;
+    return true;
+  }
+
+  async function handleDirectSubmit(e) {
+    e.preventDefault();
+    if (!validateDirectBooking()) return;
+
+    const encargadoId = els.dirEncargado.value;
+    const encargado = state.miembros.find((m) => m.id === encargadoId);
+    if (!encargado) {
+      showToast("Seleccioná un Encargado de Salón.", "warning");
+      return;
+    }
+
+    const payload = {
+      fecha: els.dirFecha.value,
+      horaInicio: els.dirInicio.value,
+      horaFin: els.dirFin.value,
+      tipoUso: els.dirTipo.value,
+      tituloPublico: els.dirTipo.value === "taller" ? els.dirTitulo.value.trim() : "",
+      mostrarTituloPublico: els.dirTipo.value === "taller",
+      descripcion: els.dirDescripcion.value.trim(),
+      responsableNombre: els.dirNombre.value.trim(),
+      relacionGremio: els.dirRelacion.value,
+      telefono: els.dirTel.value.trim()
+    };
+
+    els.dirSubmit.disabled = true;
+    els.dirSubmit.textContent = "Guardando...";
+    try {
+      const creada = await store.crearReservaDirecta(payload, {
+        id: encargado.id,
+        nombre: encargado.nombre
+      });
+      state.ultimaConfirmada = creada;
+      closeModal(els.modalDirecta);
+      showToast(`Reserva confirmada. Llave asignada a ${encargado.nombre}.`, "success");
+      renderWhatsAppNotifyBanner();
+    } catch (err) {
+      showToast(err.message || "Error al guardar la reserva.", "error", 4500);
+    } finally {
+      els.dirSubmit.disabled = false;
+      els.dirSubmit.textContent = "Confirmar y agendar";
+    }
+  }
+
+  // ===========================================================================
+  // EVENTOS DEL PANEL DE COMISIÓN
+  // ===========================================================================
+
+  function bindEvents() {
+    els.tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.adminTab));
+    });
+
+    els.waNotifyBanner.addEventListener("click", (e) => {
+      if (e.target.closest("[data-dismiss-notify]")) {
+        state.ultimaConfirmada = null;
+        renderWhatsAppNotifyBanner();
+      }
+    });
+
+    // Acciones sobre pedidos pendientes (Confirmar / Rechazar)
+    els.pendingList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === "confirmar") {
+        const select = els.pendingList.querySelector(`select[data-encargado-select="${id}"]`);
+        const encargadoId = select ? select.value : "";
+        const encargado = state.miembros.find((m) => m.id === encargadoId);
+        if (!encargado) {
+          showToast("Elegí qué integrante de la comisión será el Encargado de Salón.", "warning");
+          if (select) select.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Confirmando...";
+        try {
+          const confirmada = await store.confirmarSolicitud(id, {
+            id: encargado.id,
+            nombre: encargado.nombre
+          });
+          state.ultimaConfirmada = confirmada;
+          renderWhatsAppNotifyBanner();
+          showToast(`Reserva confirmada. Encargado de llave: ${encargado.nombre}.`, "success");
+        } catch (err) {
+          showToast(err.message || "No se pudo confirmar la solicitud.", "error", 5000);
+          btn.disabled = false;
+          btn.textContent = "Confirmar reserva";
+        }
+      }
+
+      if (action === "rechazar") {
+        const res = await confirmDialog({
+          title: "Rechazar solicitud",
+          message: "El horario volverá a figurar como disponible en el calendario público.",
+          confirmText: "Sí, rechazar",
+          danger: true,
+          showInput: true,
+          inputLabel: "Motivo (opcional, uso interno)",
+          inputPlaceholder: "Ej.: Superposición de horarios o mantenimiento"
+        });
+        if (!res.confirmed) return;
+
+        try {
+          await store.rechazarOCancelarReserva(id, "rechazado", res.inputValue);
+          showToast("Solicitud rechazada y horario liberado.", "info");
+        } catch (err) {
+          showToast(err.message || "Error al rechazar la solicitud.", "error");
+        }
+      }
+    });
+
+    // Calendario interno
+    els.btnPrevMonth.addEventListener("click", () => {
+      if (state.viewMonth === 0) {
+        state.viewMonth = 11;
+        state.viewYear -= 1;
+      } else {
+        state.viewMonth -= 1;
+      }
+      renderInternalCalendar();
+    });
+
+    els.btnNextMonth.addEventListener("click", () => {
+      if (state.viewMonth === 11) {
+        state.viewMonth = 0;
+        state.viewYear += 1;
+      } else {
+        state.viewMonth += 1;
+      }
+      renderInternalCalendar();
+    });
+
+    els.calendarGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-adm-date]");
+      if (!btn) return;
+      const clicked = btn.dataset.admDate;
+      state.selectedDate = state.selectedDate === clicked ? null : clicked;
+      renderInternalCalendar();
+      renderInternalList();
+    });
+
+    els.btnClearDate.addEventListener("click", () => {
+      state.selectedDate = null;
+      renderInternalCalendar();
+      renderInternalList();
+    });
+
+    els.filtroEstadoSelect.addEventListener("change", () => {
+      state.selectedDate = null;
+      state.filtroEstado = els.filtroEstadoSelect.value;
+      renderInternalCalendar();
+      renderInternalList();
+    });
+
+    els.filtroEncargadoSelect.addEventListener("change", () => {
+      state.filtroEncargadoId = els.filtroEncargadoSelect.value;
+      renderInternalList();
+    });
+
+    // Reasignación flexible de encargado en 1 clic
+    els.internalList.addEventListener("change", async (e) => {
+      const select = e.target.closest('select[data-action="reasignar"]');
+      if (!select) return;
+      const reservaId = select.dataset.id;
+      const miembro = state.miembros.find((m) => m.id === select.value);
+      if (!miembro) return;
+
+      select.disabled = true;
+      try {
+        await store.reasignarEncargado(reservaId, {
+          id: miembro.id,
+          nombre: miembro.nombre
+        });
+        showToast(`Llave reasignada al instante a ${miembro.nombre}.`, "success");
+      } catch (err) {
+        showToast(err.message || "Error al reasignar encargado.", "error");
+      } finally {
+        select.disabled = false;
+      }
+    });
+
+    // Cancelar evento confirmado o ir a pendientes
+    els.internalList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      if (btn.dataset.action === "ir-pendientes") {
+        switchTab("pendientes");
+        return;
+      }
+
+      if (btn.dataset.action === "cancelar") {
+        const res = await confirmDialog({
+          title: "Cancelar reserva confirmada",
+          message: "Esta acción liberará el horario en el calendario público de inmediato.",
+          confirmText: "Cancelar reserva",
+          danger: true,
+          showInput: true,
+          inputLabel: "Motivo de cancelación (opcional)",
+          inputPlaceholder: "Ej.: Cancelado por el afiliado"
+        });
+        if (!res.confirmed) return;
+
+        try {
+          await store.rechazarOCancelarReserva(btn.dataset.id, "cancelado", res.inputValue);
+          showToast("Reserva cancelada y horario liberado.", "info");
+        } catch (err) {
+          showToast(err.message || "No se pudo cancelar la reserva.", "error");
+        }
+      }
+    });
+
+    // Nueva reserva directa
+    els.btnNewDirect.addEventListener("click", openDirectBookingModal);
+    els.dirTipo.addEventListener("change", () => {
+      els.dirTituloWrap.hidden = els.dirTipo.value !== "taller";
+    });
+    els.dirFecha.addEventListener("change", validateDirectBooking);
+    els.dirInicio.addEventListener("change", validateDirectBooking);
+    els.dirFin.addEventListener("change", validateDirectBooking);
+    els.formDirecta.addEventListener("submit", handleDirectSubmit);
+    els.modalDirecta.addEventListener("click", (e) => {
+      if (e.target === els.modalDirecta || e.target.closest("[data-close-modal]")) {
+        closeModal(els.modalDirecta);
+      }
+    });
+
+    // Gestión de integrantes de la comisión
+    els.formMiembro.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = els.inputMiembroNombre.value.trim();
+      const rol = els.inputMiembroRol.value.trim();
+      const telefono = els.inputMiembroTel.value.trim();
+      if (!nombre) return;
+
+      try {
+        await store.agregarMiembroComision({ nombre, rol, telefono });
+        els.formMiembro.reset();
+        showToast(`${nombre} agregado a la Comisión.`, "success");
+      } catch (err) {
+        showToast(err.message || "Error al agregar integrante.", "error");
+      }
+    });
+
+    els.miembrosList.addEventListener("click", async (e) => {
+      const btnInit = e.target.closest('[data-action="cargar-iniciales"]');
+      if (btnInit) {
+        btnInit.disabled = true;
+        try {
+          await store.cargarMiembrosIniciales();
+          showToast("Lista inicial de integrantes cargada.", "success");
+        } catch (err) {
+          showToast(err.message || "Error al cargar integrantes.", "error");
+        }
+        return;
+      }
+
+      const btnToggle = e.target.closest("[data-member-toggle]");
+      if (btnToggle) {
+        const id = btnToggle.dataset.memberToggle;
+        const actual = btnToggle.dataset.memberActivo === "true";
+        try {
+          await store.actualizarMiembroComision(id, { activo: !actual });
+          showToast(actual ? "Integrante pausado." : "Integrante habilitado nuevamente.", "info");
+        } catch (err) {
+          showToast(err.message || "No se pudo actualizar.", "error");
+        }
+        return;
+      }
+
+      const btnDelete = e.target.closest("[data-member-delete]");
+      if (btnDelete) {
+        const id = btnDelete.dataset.memberDelete;
+        const nombre = btnDelete.dataset.memberName;
+        const res = await confirmDialog({
+          title: "Quitar integrante",
+          message: `¿Seguro que querés eliminar a ${nombre} de la lista de encargados? Los eventos pasados conservarán su nombre.`,
+          confirmText: "Quitar",
+          danger: true
+        });
+        if (!res.confirmed) return;
+
+        try {
+          await store.eliminarMiembroComision(id);
+          showToast("Integrante quitado de la lista.", "info");
+        } catch (err) {
+          showToast(err.message || "No se pudo eliminar.", "error");
+        }
+      }
+    });
+  }
+
+  function renderAll() {
+    renderStats();
+    renderWhatsAppNotifyBanner();
+    renderPendientes();
+    renderFiltroEncargado();
+    renderInternalCalendar();
+    renderInternalList();
+    renderMiembros();
+  }
+
+  populateDirectTimeSelects();
+  bindEvents();
+  switchTab("pendientes");
+
+  return {
+    setReservas(lista) {
+      state.reservas = lista || [];
+      renderAll();
+    },
+    setMiembros(lista) {
+      state.miembros = lista || [];
+      renderAll();
+    }
+  };
+}
+</file>
+
+<file path="js/views/public-view.js">
+/**
+ * VISTA PÚBLICA (Afiliados y vecinos desde el enlace de Facebook).
+ * - Sin registro ni login.
+ * - Solo consume la colección pública `disponibilidad` (sin teléfonos ni datos privados).
+ * - Calendario mensual + agenda diaria de franjas + formulario de solicitud con aviso opcional por WhatsApp.
+ */
+
+import { APP_CONFIG } from "../config.js";
+import {
+  MESES_ES,
+  DIAS_SEMANA_CORTOS,
+  getHoyISO,
+  parseDateISO,
+  formatFechaHumana,
+  formatHoraVisible,
+  generarOpcionesHorario,
+  timeToMinutes,
+  buscarConflictos,
+  calcularFranjasLibres,
+  construirGrillaMes,
+  evaluarEstadoDia
+} from "../utils/dates.js";
+import {
+  escapeHTML,
+  buildWhatsAppURL,
+  buildMensajeSolicitudComision,
+  showToast,
+  openModal,
+  closeModal
+} from "../utils/ui.js";
+
+export function createPublicView({ store }) {
+  const hoy = getHoyISO();
+  const hoyDate = parseDateISO(hoy);
+
+  const state = {
+    disponibilidad: [],
+    viewYear: hoyDate.getFullYear(),
+    viewMonth: hoyDate.getMonth(), // 0-based
+    selectedDate: hoy,
+    ultimaSolicitud: null,
+    enviando: false
+  };
+
+  // Referencias DOM
+  const els = {
+    monthLabel: document.getElementById("pub-month-label"),
+    calendarGrid: document.getElementById("pub-calendar-grid"),
+    btnPrevMonth: document.getElementById("pub-prev-month"),
+    btnNextMonth: document.getElementById("pub-next-month"),
+    btnToday: document.getElementById("pub-today-btn"),
+    dayTitle: document.getElementById("pub-day-title"),
+    daySubtitle: document.getElementById("pub-day-subtitle"),
+    daySlots: document.getElementById("pub-day-slots"),
+    btnRequestDay: document.getElementById("pub-request-day-btn"),
+
+    // Modal de solicitud
+    modal: document.getElementById("modal-solicitud"),
+    formWrap: document.getElementById("solicitud-form-wrap"),
+    successWrap: document.getElementById("solicitud-success-wrap"),
+    form: document.getElementById("form-solicitud"),
+    inputFecha: document.getElementById("sol-fecha"),
+    selectInicio: document.getElementById("sol-hora-inicio"),
+    selectFin: document.getElementById("sol-hora-fin"),
+    overlapAlert: document.getElementById("sol-overlap-alert"),
+    selectTipo: document.getElementById("sol-tipo-uso"),
+    tallerExtra: document.getElementById("sol-taller-extra"),
+    inputTituloPublico: document.getElementById("sol-titulo-publico"),
+    checkMostrarTitulo: document.getElementById("sol-mostrar-titulo"),
+    inputDescripcion: document.getElementById("sol-descripcion"),
+    inputNombre: document.getElementById("sol-nombre"),
+    selectRelacion: document.getElementById("sol-relacion"),
+    inputTelefono: document.getElementById("sol-telefono"),
+    btnSubmit: document.getElementById("sol-submit-btn"),
+
+    // Pantalla de éxito tras enviar
+    successSummary: document.getElementById("solicitud-success-summary"),
+    btnWhatsappComision: document.getElementById("solicitud-whatsapp-btn"),
+    btnSuccessClose: document.getElementById("solicitud-success-close")
+  };
+
+  function populateTimeSelects() {
+    const inicioOpts = generarOpcionesHorario(
+      APP_CONFIG.horarioApertura,
+      APP_CONFIG.horarioCierre,
+      false
+    );
+    const finOpts = generarOpcionesHorario(
+      APP_CONFIG.horarioApertura,
+      APP_CONFIG.horarioCierre,
+      true
+    );
+
+    els.selectInicio.innerHTML = inicioOpts
+      .map((o) => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+    els.selectFin.innerHTML = finOpts
+      .map((o) => `<option value="${o.value}">${o.label}</option>`)
+      .join("");
+  }
+
+  function eventosDeFecha(fechaISO) {
+    return state.disponibilidad
+      .filter((item) => item.fecha === fechaISO)
+      .sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+  }
+
+  function renderCalendar() {
+    els.monthLabel.textContent = `${MESES_ES[state.viewMonth]} ${state.viewYear}`;
+
+    const celdas = construirGrillaMes(state.viewYear, state.viewMonth);
+    const headerHTML = DIAS_SEMANA_CORTOS.map(
+      (d) => `<div class="cal-weekday" aria-hidden="true">${d}</div>`
+    ).join("");
+
+    const daysHTML = celdas
+      .map((cell) => {
+        if (cell.empty) {
+          return `<div class="cal-day cal-day--empty" aria-hidden="true"></div>`;
+        }
+        const eventos = eventosDeFecha(cell.iso);
+        const estadoDia = evaluarEstadoDia(
+          eventos,
+          APP_CONFIG.horarioApertura,
+          APP_CONFIG.horarioCierre,
+          APP_CONFIG.duracionMinimaMinutos
+        );
+        const isPast = cell.iso < hoy;
+        const isToday = cell.iso === hoy;
+        const isSelected = cell.iso === state.selectedDate;
+
+        const hasConfirmado = eventos.some((e) => e.estado === "confirmado");
+        const hasPendiente = eventos.some((e) => e.estado === "pendiente");
+
+        const classes = [
+          "cal-day",
+          `cal-day--${estadoDia}`,
+          isPast ? "cal-day--past" : "",
+          isToday ? "cal-day--today" : "",
+          isSelected ? "cal-day--selected" : ""
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        const dots = [];
+        if (hasConfirmado) dots.push(`<span class="dot dot--confirmed" title="Reservado"></span>`);
+        if (hasPendiente) dots.push(`<span class="dot dot--pending" title="Pendiente"></span>`);
+        if (!hasConfirmado && !hasPendiente && !isPast) {
+          dots.push(`<span class="dot dot--available" title="Disponible"></span>`);
+        }
+
+        const ariaState =
+          estadoDia === "completo"
+            ? "Ocupado completo"
+            : estadoDia === "parcial"
+              ? "Parcialmente ocupado"
+              : estadoDia === "pendiente"
+                ? "Tiene solicitudes pendientes"
+                : "Disponible";
+
+        return `
+          <button
+            type="button"
+            class="${classes}"
+            data-date="${cell.iso}"
+            aria-pressed="${isSelected}"
+            aria-label="${formatFechaHumana(cell.iso)}, ${ariaState}"
+          >
+            <span class="cal-day__num">${cell.day}</span>
+            <span class="cal-day__dots">${dots.join("")}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    els.calendarGrid.innerHTML = headerHTML + daysHTML;
+  }
+
+  function renderSelectedDay() {
+    const fecha = state.selectedDate;
+    const isPast = fecha < hoy;
+    const eventos = eventosDeFecha(fecha);
+    const libres = isPast
+      ? []
+      : calcularFranjasLibres(
+          eventos,
+          APP_CONFIG.horarioApertura,
+          APP_CONFIG.horarioCierre,
+          APP_CONFIG.duracionMinimaMinutos
+        );
+
+    els.dayTitle.textContent = formatFechaHumana(fecha, true);
+
+    if (isPast) {
+      els.daySubtitle.textContent = "Fecha pasada (solo consulta histórica).";
+      els.btnRequestDay.disabled = true;
+      els.btnRequestDay.textContent = "Fecha no disponible";
+    } else if (libres.length === 0) {
+      els.daySubtitle.textContent = "Sin franjas libres este día.";
+      els.btnRequestDay.disabled = true;
+      els.btnRequestDay.textContent = "Día completo";
+    } else if (eventos.length === 0) {
+      els.daySubtitle.textContent = "Todo el día disponible. Tocá una franja para solicitar turno.";
+      els.btnRequestDay.disabled = false;
+      els.btnRequestDay.textContent = "Solicitar turno para este día";
+    } else {
+      els.daySubtitle.textContent = `${libres.length} franja(s) libre(s) disponible(s).`;
+      els.btnRequestDay.disabled = false;
+      els.btnRequestDay.textContent = "Solicitar turno en horario libre";
+    }
+
+    const bloques = [];
+
+    // 1. Eventos confirmados y pendientes del día
+    if (eventos.length > 0) {
+      bloques.push(`<div class="slots-group-label">Horarios reservados o solicitados</div>`);
+      for (const ev of eventos) {
+        const isConf = ev.estado === "confirmado";
+        const badgeText = isConf ? "Reservado" : "Pendiente de confirmación";
+        const badgeClass = isConf ? "badge--confirmed" : "badge--pending";
+        const cardClass = isConf ? "slot-card--confirmed" : "slot-card--pending";
+
+        // Privacidad: nunca se muestra nombre ni teléfono privado
+        const tituloVisible =
+          ev.etiquetaPublica || (isConf ? "Ocupado" : "Pendiente de confirmación");
+        const notaExtra = isConf
+          ? ev.tipoUso === "taller"
+            ? "Actividad / Taller"
+            : "Horario no disponible"
+          : "Alguien ya solicitó este horario (en revisión por la Comisión)";
+
+        bloques.push(`
+          <div class="slot-card ${cardClass}">
+            <div class="slot-card__time">
+              ${formatHoraVisible(ev.horaInicio)} – ${formatHoraVisible(ev.horaFin)} hs
+            </div>
+            <div class="slot-card__body">
+              <div class="slot-card__header">
+                <strong>${escapeHTML(tituloVisible)}</strong>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <p class="slot-card__meta">${escapeHTML(notaExtra)}</p>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    // 2. Franjas disponibles tocables para pre-rellenar el formulario
+    if (!isPast && libres.length > 0) {
+      bloques.push(`<div class="slots-group-label">Franjas disponibles (tocá para pedir turno)</div>`);
+      for (const franja of libres) {
+        const pendientesEnFranja = buscarConflictos(
+          eventos,
+          fecha,
+          franja.horaInicio,
+          franja.horaFin,
+          { soloEstado: "pendiente" }
+        );
+        const avisoPendiente =
+          pendientesEnFranja.length > 0
+            ? `<span class="slot-card__hint">Incluye horarios con pedido pendiente</span>`
+            : `<span class="slot-card__hint">Libre — tocar para solicitar</span>`;
+
+        bloques.push(`
+          <button
+            type="button"
+            class="slot-card slot-card--available slot-card--interactive"
+            data-pick-start="${franja.horaInicio}"
+            data-pick-end="${franja.horaFin}"
+          >
+            <div class="slot-card__time">
+              ${formatHoraVisible(franja.horaInicio)} – ${formatHoraVisible(franja.horaFin)} hs
+            </div>
+            <div class="slot-card__body">
+              <div class="slot-card__header">
+                <strong>Disponible</strong>
+                <span class="badge badge--available">Pedir turno →</span>
+              </div>
+              ${avisoPendiente}
+            </div>
+          </button>
+        `);
+      }
+    } else if (eventos.length === 0 && isPast) {
+      bloques.push(`<p class="empty-note">No hubo eventos registrados en esta fecha.</p>`);
+    }
+
+    els.daySlots.innerHTML = bloques.join("");
+  }
+
+  function render() {
+    renderCalendar();
+    renderSelectedDay();
+  }
+
+  // ===========================================================================
+  // MODAL DE SOLICITUD DE TURNO
+  // ===========================================================================
+
+  function openBookingModal(fecha, horaInicioSugerida, horaFinSugerida) {
+    els.formWrap.hidden = false;
+    els.successWrap.hidden = true;
+    els.form.reset();
+
+    els.inputFecha.min = hoy;
+    els.inputFecha.value = fecha >= hoy ? fecha : hoy;
+
+    // Elegir horarios sugeridos coherentes
+    const defaultStart = horaInicioSugerida || "14:00";
+    let defaultEnd = horaFinSugerida || "18:00";
+    if (timeToMinutes(defaultEnd) - timeToMinutes(defaultStart) > 240 && !horaFinSugerida) {
+      defaultEnd = "18:00";
+    }
+    if (timeToMinutes(defaultEnd) <= timeToMinutes(defaultStart)) {
+      const nextMin = Math.min(APP_CONFIG.horarioCierre * 60, timeToMinutes(defaultStart) + 120);
+      defaultEnd = `${String(Math.floor(nextMin / 60)).padStart(2, "0")}:${String(nextMin % 60).padStart(2, "0")}`;
+    }
+
+    els.selectInicio.value = defaultStart;
+    els.selectFin.value = defaultEnd;
+    if (!els.selectInicio.value) els.selectInicio.selectedIndex = 0;
+    if (!els.selectFin.value) els.selectFin.selectedIndex = els.selectFin.options.length - 1;
+
+    els.selectTipo.value = "privado";
+    els.tallerExtra.hidden = true;
+    els.checkMostrarTitulo.checked = true;
+
+    validarHorarioEnVivo();
+    openModal(els.modal);
+  }
+
+  function validarHorarioEnVivo() {
+    const fecha = els.inputFecha.value;
+    const inicio = els.selectInicio.value;
+    const fin = els.selectFin.value;
+
+    const minInicio = timeToMinutes(inicio);
+    const minFin = timeToMinutes(fin);
+
+    if (!fecha || fecha < hoy) {
+      setOverlapMessage("error", "Seleccioná una fecha de hoy en adelante.");
+      els.btnSubmit.disabled = true;
+      return false;
+    }
+
+    if (minFin <= minInicio) {
+      setOverlapMessage("error", "La hora de finalización debe ser posterior a la hora de inicio.");
+      els.btnSubmit.disabled = true;
+      return false;
+    }
+
+    if (minFin - minInicio < APP_CONFIG.duracionMinimaMinutos) {
+      setOverlapMessage(
+        "error",
+        `La duración mínima de reserva es de ${APP_CONFIG.duracionMinimaMinutos} minutos.`
+      );
+      els.btnSubmit.disabled = true;
+      return false;
+    }
+
+    const eventos = eventosDeFecha(fecha);
+    const choquesConfirmados = buscarConflictos(eventos, fecha, inicio, fin, {
+      soloEstado: "confirmado"
+    });
+
+    if (choquesConfirmados.length > 0) {
+      const c = choquesConfirmados[0];
+      setOverlapMessage(
+        "error",
+        `Ese horario se superpone con un evento ya reservado (${formatHoraVisible(c.horaInicio)} a ${formatHoraVisible(c.horaFin)} hs). Elegí otra franja.`
+      );
+      els.btnSubmit.disabled = true;
+      return false;
+    }
+
+    const choquesPendientes = buscarConflictos(eventos, fecha, inicio, fin, {
+      soloEstado: "pendiente"
+    });
+
+    if (choquesPendientes.length > 0) {
+      const p = choquesPendientes[0];
+      setOverlapMessage(
+        "warning",
+        `Atención: ya hay una solicitud pendiente entre ${formatHoraVisible(p.horaInicio)} y ${formatHoraVisible(p.horaFin)} hs. Podés enviar tu pedido y la Comisión definirá el orden.`
+      );
+      els.btnSubmit.disabled = false;
+      return true;
+    }
+
+    setOverlapMessage("success", "Horario disponible para solicitar.");
+    els.btnSubmit.disabled = false;
+    return true;
+  }
+
+  function setOverlapMessage(tipo, texto) {
+    els.overlapAlert.hidden = false;
+    els.overlapAlert.className = `inline-alert inline-alert--${tipo}`;
+    els.overlapAlert.textContent = texto;
+  }
+
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    if (state.enviando) return;
+    if (!validarHorarioEnVivo()) return;
+
+    const payload = {
+      fecha: els.inputFecha.value,
+      horaInicio: els.selectInicio.value,
+      horaFin: els.selectFin.value,
+      tipoUso: els.selectTipo.value,
+      tituloPublico:
+        els.selectTipo.value === "taller" ? els.inputTituloPublico.value.trim() : "",
+      mostrarTituloPublico:
+        els.selectTipo.value === "taller" ? els.checkMostrarTitulo.checked : false,
+      descripcion: els.inputDescripcion.value.trim(),
+      responsableNombre: els.inputNombre.value.trim(),
+      relacionGremio: els.selectRelacion.value,
+      telefono: els.inputTelefono.value.trim()
+    };
+
+    if (!payload.descripcion || !payload.responsableNombre || !payload.telefono) {
+      showToast("Completá todos los campos obligatorios.", "warning");
+      return;
+    }
+
+    state.enviando = true;
+    els.btnSubmit.disabled = true;
+    els.btnSubmit.textContent = "Enviando solicitud...";
+
+    try {
+      const creada = await store.crearSolicitudPublica(payload);
+      state.ultimaSolicitud = creada;
+      state.selectedDate = payload.fecha;
+
+      // Mostrar pantalla de éxito + botón opcional de WhatsApp
+      els.formWrap.hidden = true;
+      els.successWrap.hidden = false;
+
+      els.successSummary.innerHTML = `
+        <div class="summary-row"><span>Fecha:</span><strong>${escapeHTML(formatFechaHumana(payload.fecha, true))}</strong></div>
+        <div class="summary-row"><span>Horario:</span><strong>${formatHoraVisible(payload.horaInicio)} a ${formatHoraVisible(payload.horaFin)} hs</strong></div>
+        <div class="summary-row"><span>Responsable:</span><strong>${escapeHTML(payload.responsableNombre)} (${escapeHTML(payload.relacionGremio)})</strong></div>
+        <div class="summary-row"><span>Estado actual:</span><span class="badge badge--pending">Pendiente de confirmación</span></div>
+      `;
+
+      const mensajeWA = buildMensajeSolicitudComision(payload, APP_CONFIG.nombreSalon);
+      els.btnWhatsappComision.href = buildWhatsAppURL(APP_CONFIG.whatsappComision, mensajeWA);
+
+      showToast("Solicitud enviada. Quedó en estado Pendiente.", "success");
+    } catch (err) {
+      showToast(err.message || "Error al enviar la solicitud.", "error", 4800);
+      validarHorarioEnVivo();
+    } finally {
+      state.enviando = false;
+      els.btnSubmit.textContent = "Enviar solicitud de turno";
+      if (!els.formWrap.hidden) validarHorarioEnVivo();
+    }
+  }
+
+  // ===========================================================================
+  // EVENTOS
+  // ===========================================================================
+
+  function bindEvents() {
+    els.btnPrevMonth.addEventListener("click", () => {
+      if (state.viewMonth === 0) {
+        state.viewMonth = 11;
+        state.viewYear -= 1;
+      } else {
+        state.viewMonth -= 1;
+      }
+      renderCalendar();
+    });
+
+    els.btnNextMonth.addEventListener("click", () => {
+      if (state.viewMonth === 11) {
+        state.viewMonth = 0;
+        state.viewYear += 1;
+      } else {
+        state.viewMonth += 1;
+      }
+      renderCalendar();
+    });
+
+    els.btnToday.addEventListener("click", () => {
+      const d = parseDateISO(hoy);
+      state.viewYear = d.getFullYear();
+      state.viewMonth = d.getMonth();
+      state.selectedDate = hoy;
+      render();
+    });
+
+    els.calendarGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-date]");
+      if (!btn) return;
+      state.selectedDate = btn.dataset.date;
+      render();
+    });
+
+    els.daySlots.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pick-start]");
+      if (!btn) return;
+      openBookingModal(state.selectedDate, btn.dataset.pickStart, btn.dataset.pickEnd);
+    });
+
+    els.btnRequestDay.addEventListener("click", () => {
+      const eventos = eventosDeFecha(state.selectedDate);
+      const libres = calcularFranjasLibres(
+        eventos,
+        APP_CONFIG.horarioApertura,
+        APP_CONFIG.horarioCierre,
+        APP_CONFIG.duracionMinimaMinutos
+      );
+      const primera = libres[0];
+      openBookingModal(
+        state.selectedDate,
+        primera ? primera.horaInicio : "14:00",
+        primera ? primera.horaFin : "18:00"
+      );
+    });
+
+    els.selectTipo.addEventListener("change", () => {
+      els.tallerExtra.hidden = els.selectTipo.value !== "taller";
+    });
+
+    els.inputFecha.addEventListener("change", validarHorarioEnVivo);
+    els.selectInicio.addEventListener("change", validarHorarioEnVivo);
+    els.selectFin.addEventListener("change", validarHorarioEnVivo);
+
+    els.form.addEventListener("submit", handleFormSubmit);
+
+    els.btnSuccessClose.addEventListener("click", () => closeModal(els.modal));
+
+    els.modal.addEventListener("click", (e) => {
+      if (e.target === els.modal || e.target.closest("[data-close-modal]")) {
+        closeModal(els.modal);
+      }
+    });
+  }
+
+  populateTimeSelects();
+  bindEvents();
+
+  return {
+    setDisponibilidad(lista) {
+      state.disponibilidad = lista || [];
+      render();
+      if (!els.modal.hidden && !els.formWrap.hidden) {
+        validarHorarioEnVivo();
+      }
+    }
+  };
+}
+</file>
+
+<file path="js/app.js">
+/**
+ * Punto de entrada principal de la PWA — Salón de Eventos del Gremio.
+ * Coordina la vista pública, el acceso protegido de la comisión, las suscripciones
+ * en tiempo real y el registro del Service Worker.
+ */
+
+import { APP_CONFIG } from "./config.js";
+import { getStore } from "./services/store.js";
+import { createPublicView } from "./views/public-view.js";
+import { createAdminView } from "./views/admin-view.js";
+import { showToast, openModal, closeModal } from "./utils/ui.js";
+
+async function initApp() {
+  // Personalizar textos institucionales desde config.js
+  document.title = APP_CONFIG.nombreSalon;
+  document.getElementById("brand-salon-name").textContent = APP_CONFIG.nombreSalon;
+  document.getElementById("brand-gremio-sub").textContent =
+    `${APP_CONFIG.nombreGremio} · ${APP_CONFIG.direccionSalon}`;
+  document.getElementById("pub-hero-desc").textContent = APP_CONFIG.descripcionPublica;
+
+  const store = await getStore();
+
+  // Mostrar aviso discreto si está corriendo en Modo Demo Local (sin credenciales Firebase)
+  const demoBanner = document.getElementById("demo-mode-banner");
+  const demoHint = document.getElementById("login-demo-hint");
+  if (store.mode === "demo") {
+    demoBanner.hidden = false;
+    demoHint.hidden = false;
+    demoHint.innerHTML = `<strong>Modo Demo activo:</strong> ingresá con la clave <code>${APP_CONFIG.claveDemoComision}</code> para probar el Panel de la Comisión.`;
+  } else {
+    demoBanner.hidden = true;
+    demoHint.hidden = true;
+  }
+
+  const publicSection = document.getElementById("view-public");
+  const adminSection = document.getElementById("view-admin");
+  const btnAccessComision = document.getElementById("btn-access-comision");
+  const btnBackPublic = document.getElementById("btn-back-public");
+  const btnLogout = document.getElementById("btn-logout-comision");
+  const adminUserEmail = document.getElementById("admin-user-email");
+
+  // Modal de login Comisión
+  const modalLogin = document.getElementById("modal-login");
+  const formLogin = document.getElementById("form-login");
+  const loginEmailWrap = document.getElementById("login-email-wrap");
+  const loginEmailInput = document.getElementById("login-email");
+  const loginPasswordInput = document.getElementById("login-password");
+  const btnToggleEmail = document.getElementById("btn-toggle-login-email");
+  const loginError = document.getElementById("login-error");
+  const btnLoginSubmit = document.getElementById("login-submit-btn");
+
+  const publicView = createPublicView({ store });
+  const adminView = createAdminView({ store });
+
+  let currentUser = null;
+  let currentScreen = "public"; // 'public' | 'admin'
+  let unsubReservas = null;
+  let unsubMiembros = null;
+
+  // 1. Suscripción pública (SIEMPRE solo colección `disponibilidad`, sin datos privados)
+  store.subscribeDisponibilidadPublica(
+    (items) => publicView.setDisponibilidad(items),
+    () => showToast("Error de conexión al cargar la disponibilidad.", "error")
+  );
+
+  function stopAdminSubscriptions() {
+    if (unsubReservas) {
+      unsubReservas();
+      unsubReservas = null;
+    }
+    if (unsubMiembros) {
+      unsubMiembros();
+      unsubMiembros = null;
+    }
+  }
+
+  function startAdminSubscriptions() {
+    stopAdminSubscriptions();
+    unsubReservas = store.subscribeReservasPrivadas(
+      (items) => adminView.setReservas(items),
+      () => showToast("Sin permisos para leer reservas privadas. Revisá las Firestore Rules.", "error", 5000)
+    );
+    unsubMiembros = store.subscribeMiembrosComision(
+      (items) => adminView.setMiembros(items),
+      () => showToast("Error al leer integrantes de comisión.", "error")
+    );
+  }
+
+  function showScreen(screen) {
+    currentScreen = screen;
+    const isAdmin = screen === "admin" && Boolean(currentUser);
+    publicSection.hidden = isAdmin;
+    adminSection.hidden = !isAdmin;
+    btnAccessComision.textContent = isAdmin
+      ? "Vista Pública"
+      : currentUser
+        ? "Panel Comisión"
+        : "Acceso Comisión";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // 2. Escuchar estado de sesión de la Comisión
+  store.onAuthChange((user) => {
+    currentUser = user;
+    if (user) {
+      adminUserEmail.textContent = user.email || "Comisión";
+      startAdminSubscriptions();
+      btnAccessComision.textContent =
+        currentScreen === "admin" ? "Vista Pública" : "Panel Comisión";
+    } else {
+      stopAdminSubscriptions();
+      showScreen("public");
+    }
+  });
+
+  // 3. Botón discreto en la esquina superior derecha
+  btnAccessComision.addEventListener("click", () => {
+    if (currentUser) {
+      showScreen(currentScreen === "admin" ? "public" : "admin");
+      return;
+    }
+
+    // Abrir modal de acceso protegido
+    loginError.hidden = true;
+    formLogin.reset();
+
+    if (APP_CONFIG.emailComisionPorDefecto) {
+      loginEmailInput.value = APP_CONFIG.emailComisionPorDefecto;
+      loginEmailWrap.hidden = true;
+      btnToggleEmail.hidden = false;
+      btnToggleEmail.textContent = "Ingresar con otro correo individual";
+    } else {
+      loginEmailWrap.hidden = false;
+      btnToggleEmail.hidden = true;
+    }
+
+    openModal(modalLogin);
+    setTimeout(() => loginPasswordInput.focus(), 140);
+  });
+
+  btnToggleEmail.addEventListener("click", () => {
+    const showing = !loginEmailWrap.hidden;
+    loginEmailWrap.hidden = showing;
+    if (!showing) {
+      loginEmailInput.focus();
+      btnToggleEmail.textContent = "Usar cuenta compartida de la Comisión";
+    } else {
+      loginEmailInput.value = APP_CONFIG.emailComisionPorDefecto;
+      btnToggleEmail.textContent = "Ingresar con otro correo individual";
+    }
+  });
+
+  formLogin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.hidden = true;
+    const email = loginEmailInput.value.trim() || APP_CONFIG.emailComisionPorDefecto;
+    const password = loginPasswordInput.value;
+
+    if (!email || !password) {
+      loginError.hidden = false;
+      loginError.textContent = "Ingresá las credenciales de la Comisión.";
+      return;
+    }
+
+    btnLoginSubmit.disabled = true;
+    btnLoginSubmit.textContent = "Verificando...";
+    try {
+      await store.loginComision(email, password);
+      closeModal(modalLogin);
+      showScreen("admin");
+      showToast("Bienvenido al Panel de la Comisión.", "success");
+    } catch (err) {
+      loginError.hidden = false;
+      loginError.textContent = err.message || "Error de autenticación.";
+    } finally {
+      btnLoginSubmit.disabled = false;
+      btnLoginSubmit.textContent = "Ingresar al Panel";
+    }
+  });
+
+  modalLogin.addEventListener("click", (e) => {
+    if (e.target === modalLogin || e.target.closest("[data-close-modal]")) {
+      closeModal(modalLogin);
+    }
+  });
+
+  btnBackPublic.addEventListener("click", () => showScreen("public"));
+
+  btnLogout.addEventListener("click", async () => {
+    await store.logoutComision();
+    showToast("Sesión de Comisión cerrada.", "info");
+  });
+
+  // 4. Registrar Service Worker para experiencia PWA instalable
+  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Fallo silencioso en WebViews que restringen Service Workers
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initApp);
+</file>
+
+<file path="js/config.js">
+/**
+ * ============================================================================
+ * CONFIGURACIÓN GENERAL DE LA APLICACIÓN — SALÓN DE EVENTOS DEL GREMIO
+ * ============================================================================
+ * Editá este archivo con los datos de tu gremio y tus credenciales de Firebase.
+ *
+ * IMPORTANTE:
+ * Mientras `apiKey` sea "PEGAR_AQUI_TU_API_KEY", la app funcionará en
+ * MODO DEMO LOCAL (sin conexión a internet) para que puedas probar todas las
+ * pantallas, calendario, solicitudes, aprobaciones y cambio de encargado.
+ * Apenas pegues tus credenciales reales de Firebase, se conectará en vivo.
+ */
+
+export const APP_CONFIG = {
+  // Datos visibles del gremio y salón
+  nombreGremio: "UnTER El Bolsón",
+  nombreSalon: "Salón de Eventos del Gremio",
+  direccionSalon: "Sede Central — Consultar llave con Comisión",
+  descripcionPublica:
+    "Consultá días disponibles y solicitá turno para eventos familiares o talleres.",
+
+  // WhatsApp de la comisión (solo dígitos, con código de país y área, sin + ni espacios)
+  // Ejemplo Argentina: "5491112345678"
+  whatsappComision: "5492944598230",
+
+  // Rango horario habilitado del salón (formato 24h, pasos de 30 min)
+  horarioApertura: 8,   // 08:00
+  horarioCierre: 24,    // 24:00 (00:00 medianoche)
+  duracionMinimaMinutos: 60,
+
+  // Email compartido opcional para el login simplificado de la Comisión.
+  // Si dejás un email aquí (ej: "comision@tugremio.org"), los miembros de la
+  // comisión solo tendrán que escribir la clave compartida (aunque también
+  // pueden tocar "Usar otro correo" si cada uno tiene su propio usuario).
+  emailComisionPorDefecto: "comision@gremio.local",
+
+  // Clave solo válida en MODO DEMO LOCAL (cuando Firebase aún no está configurado)
+  claveDemoComision: "LAcomision2026",
+
+  // Lista precargada inicial de miembros de la comisión (para carga rápida)
+  comisionInicial: [
+    { nombre: "María xx", telefono: "x", rol: "x" },
+    { nombre: "Carlos xx", telefono: "x", rol: "x" },
+    { nombre: "Laura xx", telefono: "x", rol: "x x" },
+    { nombre: "Jorge xx", telefono: "x", rol: "x x" }
+  ]
+};
+
+/**
+ * Credenciales de tu proyecto en Firebase Console:
+ * 1. Entrá a https://console.firebase.google.com/
+ * 2. Creá un proyecto (Plan Spark - Gratis)
+ * 3. Agregá una App Web (</>) y copiá el objeto `firebaseConfig` aquí abajo.
+ */
+export const FIREBASE_CONFIG = {
+  apiKey: "PEGAR_AQUI_TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.firebasestorage.app",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:0000000000000000000000"
+};
+
+/**
+ * Detecta automáticamente si las credenciales de Firebase ya fueron cargadas.
+ */
+export function isFirebaseConfigured() {
+  return (
+    Boolean(FIREBASE_CONFIG.apiKey) &&
+    FIREBASE_CONFIG.apiKey !== "PEGAR_AQUI_TU_API_KEY" &&
+    Boolean(FIREBASE_CONFIG.projectId) &&
+    FIREBASE_CONFIG.projectId !== "TU_PROYECTO"
+  );
+}
+</file>
+
+<file path="firestore.indexes.json">
+{
+  "indexes": [
+    {
+      "collectionGroup": "reservas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "fecha", "order": "ASCENDING" },
+        { "fieldPath": "estado", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "disponibilidad",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "fecha", "order": "ASCENDING" },
+        { "fieldPath": "horaInicio", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
+</file>
+
+<file path="firestore.rules">
+rules_version = '2';
+
+/**
+ * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
+ *
+ * Arquitectura de Privacidad en 2 Colecciones:
+ * 1. `disponibilidad/{id}`: Solo contiene fecha, horario, estado y etiqueta pública
+ *    ("Ocupado", "Pendiente" o nombre público del taller). Es legible por el público.
+ * 2. `reservas/{id}`: Contiene datos privados del solicitante (nombre, teléfono WhatsApp,
+ *    relación con el gremio, descripción interna, encargado asignado).
+ *    El público SOLO puede crear solicitudes en estado "pendiente"; JAMÁS puede leerlas,
+ *    listarlas ni modificarlas.
+ * 3. `comision_miembros/{id}`: Padrón de encargados de llave. Solo accesible por la Comisión.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helpers de autenticación y validación
+    // -------------------------------------------------------------------------
+
+    // Autenticado como miembro de la comisión mediante Firebase Authentication.
+    // IMPORTANTE: En Firebase Console -> Authentication -> Sign-in method,
+    // habilitá solo "Correo electrónico/contraseña" y creá manualmente las cuentas
+    // de la comisión (la app no ofrece registro público).
+    // Si querés reforzar aún más, podés listar los correos permitidos abajo:
+    function isComision() {
+      return request.auth != null;
+      // Ejemplo opcional de lista cerrada de correos:
+      // return request.auth != null && request.auth.token.email in [
+      //   'comision@tugremio.org',
+      //   'maria@tugremio.org'
+      // ];
+    }
+
+    function isValidDate(val) {
+      return val is string && val.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidTime(val) {
+      return val is string && val.matches('^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$');
+    }
+
+    function isValidTipoUso(val) {
+      return val in ['privado', 'taller'];
+    }
+
+    function isValidRelacion(val) {
+      return val in ['Afiliado', 'Particular', 'Profe'];
+    }
+
+    function nonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function optionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
+    // -------------------------------------------------------------------------
+    match /disponibilidad/{reservaId} {
+      // Cualquier visitante desde Facebook puede ver días ocupados/pendientes
+      allow read: if true;
+
+      // El público solo puede crear un bloqueo temporal en estado "pendiente"
+      // y ÚNICAMENTE con los campos públicos permitidos (nunca teléfonos ni nombres)
+      allow create: if
+        isComision()
+        || (
+          request.resource.data.keys().hasOnly([
+            'fecha',
+            'horaInicio',
+            'horaFin',
+            'estado',
+            'tipoUso',
+            'etiquetaPublica',
+            'creadoEn'
+          ])
+          && request.resource.data.estado == 'pendiente'
+          && isValidDate(request.resource.data.fecha)
+          && isValidTime(request.resource.data.horaInicio)
+          && isValidTime(request.resource.data.horaFin)
+          && request.resource.data.horaInicio < request.resource.data.horaFin
+          && isValidTipoUso(request.resource.data.tipoUso)
+          && nonEmptyString(request.resource.data.etiquetaPublica, 80)
+        );
+
+      // Solo la Comisión puede confirmar, editar o liberar (borrar) franjas
+      allow update, delete: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
+    // -------------------------------------------------------------------------
+    match /reservas/{reservaId} {
+      // NUNCA legible por el público: protege teléfonos y datos personales
+      allow read: if isComision();
+
+      // El público puede enviar una solicitud nueva en estado "pendiente"
+      allow create: if
+        isComision()
+        || (
+          request.resource.data.keys().hasOnly([
+            'fecha',
+            'horaInicio',
+            'horaFin',
+            'tipoUso',
+            'tituloPublico',
+            'mostrarTituloPublico',
+            'descripcion',
+            'responsableNombre',
+            'relacionGremio',
+            'telefono',
+            'estado',
+            'encargadoId',
+            'encargadoNombre',
+            'creadoEn'
+          ])
+          && request.resource.data.estado == 'pendiente'
+          && request.resource.data.encargadoId == null
+          && request.resource.data.encargadoNombre == null
+          && isValidDate(request.resource.data.fecha)
+          && isValidTime(request.resource.data.horaInicio)
+          && isValidTime(request.resource.data.horaFin)
+          && request.resource.data.horaInicio < request.resource.data.horaFin
+          && isValidTipoUso(request.resource.data.tipoUso)
+          && optionalString(request.resource.data.tituloPublico, 80)
+          && request.resource.data.mostrarTituloPublico is bool
+          && nonEmptyString(request.resource.data.descripcion, 400)
+          && nonEmptyString(request.resource.data.responsableNombre, 80)
+          && isValidRelacion(request.resource.data.relacionGremio)
+          && nonEmptyString(request.resource.data.telefono, 30)
+        );
+
+      // Solo la Comisión puede aprobar, reasignar encargado, rechazar o cancelar
+      allow update, delete: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
+    // -------------------------------------------------------------------------
+    match /comision_miembros/{miembroId} {
+      allow read, write: if isComision();
+    }
+
+    // Bloquear cualquier otra colección por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+</file>
+
+<file path="index.html">
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#163F5C" />
+  <meta name="description" content="Consultá disponibilidad y solicitá turno para el Salón de Eventos del Gremio sin registro." />
+
+  <!-- Open Graph: mejora la vista previa cuando compartís el enlace en Facebook y WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Reservas — Salón de Eventos del Gremio" />
+  <meta property="og:description" content="Consultá días y horarios disponibles en tiempo real y enviá tu pedido de turno desde el celular." />
+  <meta property="og:locale" content="es_AR" />
+
+  <title>Salón de Eventos del Gremio</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Aviso discreto cuando aún no se configuró Firebase -->
+  <div id="demo-mode-banner" class="demo-banner" hidden>
+    <span>
+      <strong>Modo Demo Local:</strong> los datos se guardan solo en este dispositivo.
+      Pegá tus credenciales en <code>js/config.js</code> para conectar Firebase en vivo.
+    </span>
+  </div>
+
+  <!-- =======================================================================
+       CABECERA GLOBAL
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand">
+        <img src="./assets/icon.svg" alt="" class="brand__logo" width="38" height="38" />
+        <div class="brand__text">
+          <h1 id="brand-salon-name" class="brand__title">Salón de Eventos del Gremio</h1>
+          <p id="brand-gremio-sub" class="brand__sub">Gremio · Consultá disponibilidad</p>
+        </div>
+      </div>
+
+      <!-- Botón discreto en la esquina superior derecha -->
+      <button type="button" id="btn-access-comision" class="btn-commission-entry">
+        Acceso Comisión
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- =====================================================================
+         A. VISTA PÚBLICA (Afiliados y vecinos desde Facebook — sin registro)
+         ===================================================================== -->
+    <section id="view-public" class="view-section">
+      <div class="public-hero">
+        <p id="pub-hero-desc" class="public-hero__desc">
+          Consultá días disponibles y solicitá turno para eventos familiares o talleres.
+        </p>
+
+        <!-- Leyenda de estados -->
+        <div class="legend" aria-label="Referencias de colores">
+          <span class="legend__item">
+            <span class="dot dot--available"></span> Disponible
+          </span>
+          <span class="legend__item">
+            <span class="dot dot--pending"></span> Pendiente de confirmación
+          </span>
+          <span class="legend__item">
+            <span class="dot dot--confirmed"></span> Reservado / Ocupado
+          </span>
+        </div>
+      </div>
+
+      <div class="calendar-layout">
+        <!-- Tarjeta Calendario Mensual -->
+        <div class="card calendar-card">
+          <div class="calendar-toolbar">
+            <button type="button" id="pub-prev-month" class="icon-btn" aria-label="Mes anterior">‹</button>
+            <h2 id="pub-month-label" class="calendar-toolbar__title">Mes</h2>
+            <div class="calendar-toolbar__right">
+              <button type="button" id="pub-today-btn" class="btn btn--ghost btn--xs">Hoy</button>
+              <button type="button" id="pub-next-month" class="icon-btn" aria-label="Mes siguiente">›</button>
+            </div>
+          </div>
+
+          <div id="pub-calendar-grid" class="calendar-grid" role="grid" aria-label="Calendario de disponibilidad"></div>
+        </div>
+
+        <!-- Panel del Día Seleccionado -->
+        <div class="card day-panel">
+          <div class="day-panel__head">
+            <div>
+              <h3 id="pub-day-title" class="day-panel__title">Hoy</h3>
+              <p id="pub-day-subtitle" class="day-panel__sub">Cargando disponibilidad...</p>
+            </div>
+          </div>
+
+          <div id="pub-day-slots" class="day-slots"></div>
+
+          <div class="day-panel__cta">
+            <button type="button" id="pub-request-day-btn" class="btn btn--primary btn--block">
+              Solicitar turno para este día
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         B. PANEL DE LA COMISIÓN (Acceso protegido)
+         ===================================================================== -->
+    <section id="view-admin" class="view-section" hidden>
+      <div class="admin-topbar">
+        <div>
+          <h2 class="admin-topbar__title">Panel de la Comisión</h2>
+          <p class="admin-topbar__sub">
+            Sesión activa: <strong id="admin-user-email">comisión</strong>
+          </p>
+        </div>
+        <div class="admin-topbar__actions">
+          <button type="button" id="btn-back-public" class="btn btn--ghost btn--sm">
+            Ver calendario público
+          </button>
+          <button type="button" id="btn-logout-comision" class="btn btn--danger-outline btn--sm">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicadores rápidos -->
+      <div class="stats-strip">
+        <div class="stat-pill stat-pill--pending">
+          <span id="admin-stat-pending" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Pendientes</span>
+        </div>
+        <div class="stat-pill stat-pill--confirmed">
+          <span id="admin-stat-confirmed" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Próximos confirmados</span>
+        </div>
+        <div class="stat-pill stat-pill--members">
+          <span id="admin-stat-members" class="stat-pill__num">0</span>
+          <span class="stat-pill__label">Encargados activos</span>
+        </div>
+      </div>
+
+      <!-- Banner opcional para avisar por WhatsApp tras confirmar -->
+      <div id="admin-wa-notify" class="notify-banner" hidden></div>
+
+      <!-- Navegación de pestañas del panel -->
+      <nav class="admin-tabs" role="tablist" aria-label="Secciones de comisión">
+        <button
+          type="button"
+          class="admin-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-admin-tab="pendientes"
+        >
+          Pendientes
+          <span id="admin-pending-badge" class="tab-badge" hidden>0</span>
+        </button>
+        <button
+          type="button"
+          class="admin-tab"
+          role="tab"
+          aria-selected="false"
+          data-admin-tab="calendario"
+        >
+          Calendario Interno
+        </button>
+        <button
+          type="button"
+          class="admin-tab"
+          role="tab"
+          aria-selected="false"
+          data-admin-tab="integrantes"
+        >
+          Integrantes
+        </button>
+      </nav>
+
+      <!-- PESTAÑA 1: GESTIÓN DE PEDIDOS PENDIENTES -->
+      <div id="admin-tab-pendientes" class="admin-panel" role="tabpanel">
+        <div class="panel-intro">
+          <p>
+            Revisá las solicitudes nuevas. Al <strong>Confirmar</strong>, debés asignar un
+            <strong>Encargado de Salón</strong> (responsable de llave, estado y cierre).
+            El sistema bloquea automáticamente horarios superpuestos.
+          </p>
+        </div>
+        <div id="admin-pending-list" class="cards-stack"></div>
+      </div>
+
+      <!-- PESTAÑA 2: CALENDARIO INTERNO COMPLETO + REASIGNACIÓN FLEXIBLE -->
+      <div id="admin-tab-calendario" class="admin-panel" role="tabpanel" hidden>
+        <div class="internal-toolbar">
+          <div class="internal-filters">
+            <select id="adm-filter-estado" class="input-control input-control--sm" aria-label="Filtrar eventos">
+              <option value="proximos">Próximos confirmados</option>
+              <option value="todos_confirmados">Todos los confirmados</option>
+              <option value="historial">Rechazados / Cancelados</option>
+            </select>
+            <select id="adm-filter-encargado" class="input-control input-control--sm" aria-label="Filtrar por encargado">
+              <option value="todos">Todos los encargados</option>
+            </select>
+          </div>
+          <button type="button" id="adm-new-direct-btn" class="btn btn--primary btn--sm">
+            + Nueva reserva directa
+          </button>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card calendar-card">
+            <div class="calendar-toolbar">
+              <button type="button" id="adm-prev-month" class="icon-btn" aria-label="Mes anterior">‹</button>
+              <h3 id="adm-month-label" class="calendar-toolbar__title">Mes</h3>
+              <button type="button" id="adm-next-month" class="icon-btn" aria-label="Mes siguiente">›</button>
+            </div>
+            <div id="adm-calendar-grid" class="calendar-grid"></div>
+            <p class="calendar-footnote">Tocá cualquier día para filtrar sus reservas.</p>
+          </div>
+
+          <div class="internal-list-wrap">
+            <div class="internal-list-header">
+              <h3 id="adm-internal-title">Próximos eventos confirmados</h3>
+              <button type="button" id="adm-clear-date-btn" class="btn btn--ghost btn--xs" hidden>
+                Ver todos
+              </button>
+            </div>
+            <div id="adm-internal-list" class="cards-stack"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: INTEGRANTES DE LA COMISIÓN -->
+      <div id="admin-tab-integrantes" class="admin-panel" role="tabpanel" hidden>
+        <div class="card member-form-card">
+          <h3 class="card-title">Agregar integrante habilitado</h3>
+          <p class="card-sub">
+            Las personas activas aquí aparecerán en el desplegable de <strong>Encargado de Salón</strong> al aprobar o reasignar turnos.
+          </p>
+          <form id="form-miembro" class="member-form">
+            <div class="form-row-3">
+              <div class="field">
+                <label class="field-label" for="miembro-nombre">Nombre y apellido *</label>
+                <input
+                  id="miembro-nombre"
+                  type="text"
+                  class="input-control"
+                  placeholder="Ej.: Ana Martínez"
+                  maxlength="70"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="miembro-rol">Cargo / Rol (opcional)</label>
+                <input
+                  id="miembro-rol"
+                  type="text"
+                  class="input-control"
+                  placeholder="Ej.: Vocal / Secretaría"
+                  maxlength="40"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label" for="miembro-tel">WhatsApp (opcional)</label>
+                <input
+                  id="miembro-tel"
+                  type="tel"
+                  class="input-control"
+                  placeholder="Ej.: 5491155550199"
+                  maxlength="25"
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Agregar a la Comisión</button>
+          </form>
+        </div>
+
+        <div id="admin-miembros-list" class="cards-stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Reservas del Salón de Eventos · Privacidad protegida: tus datos personales solo son visibles para la Comisión.</p>
+  </footer>
+
+  <!-- =======================================================================
+       MODAL 1: FORMULARIO PÚBLICO DE PEDIDO DE TURNO
+       ======================================================================= -->
+  <div id="modal-solicitud" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-sol-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__header">
+        <h3 id="modal-sol-title">Solicitar turno para el salón</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+
+      <!-- Paso 1: Formulario -->
+      <div id="solicitud-form-wrap" class="modal-sheet__body">
+        <form id="form-solicitud" class="booking-form">
+          <div class="field">
+            <label class="field-label" for="sol-fecha">Fecha *</label>
+            <input id="sol-fecha" type="date" class="input-control" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="sol-hora-inicio">Hora de inicio *</label>
+              <select id="sol-hora-inicio" class="input-control" required></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="sol-hora-fin">Hora de fin *</label>
+              <select id="sol-hora-fin" class="input-control" required></select>
+            </div>
+          </div>
+
+          <div id="sol-overlap-alert" class="inline-alert" hidden></div>
+
+          <div class="field">
+            <label class="field-label" for="sol-tipo-uso">Tipo de uso *</label>
+            <select id="sol-tipo-uso" class="input-control" required>
+              <option value="privado">Evento privado (cumpleaños, reunión familiar, etc.)</option>
+              <option value="taller">Taller / Actividad abierta</option>
+            </select>
+          </div>
+
+          <div id="sol-taller-extra" class="sub-box" hidden>
+            <div class="field">
+              <label class="field-label" for="sol-titulo-publico">Nombre público del taller (opcional)</label>
+              <input
+                id="sol-titulo-publico"
+                type="text"
+                class="input-control"
+                maxlength="70"
+                placeholder="Ej.: Taller de Folclore / Clase de Zumba"
+              />
+            </div>
+            <label class="checkbox-row">
+              <input id="sol-mostrar-titulo" type="checkbox" checked />
+              <span>Mostrar el nombre de la actividad en el calendario público (tu teléfono nunca se publica)</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sol-descripcion">Descripción breve de la actividad *</label>
+            <textarea
+              id="sol-descripcion"
+              class="input-control"
+              rows="2"
+              maxlength="350"
+              placeholder="Ej.: Cumpleaños de 40 personas, necesitamos mesas y cocina"
+              required
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="sol-nombre">Nombre y apellido del responsable *</label>
+            <input
+              id="sol-nombre"
+              type="text"
+              class="input-control"
+              maxlength="75"
+              autocomplete="name"
+              placeholder="Tu nombre completo"
+              required
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="sol-relacion">Relación con el gremio *</label>
+              <select id="sol-relacion" class="input-control" required>
+                <option value="Afiliado">Afiliado/a</option>
+                <option value="Particular">Particular / Vecino</option>
+                <option value="Profe">Profe / Tallerista</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="sol-telefono">Teléfono (WhatsApp) *</label>
+              <input
+                id="sol-telefono"
+                type="tel"
+                class="input-control"
+                maxlength="25"
+                autocomplete="tel"
+                placeholder="Ej.: 11 5555-1234"
+                required
+              />
+            </div>
+          </div>
+
+          <p class="privacy-note">
+            Tus datos personales y teléfono se envían de forma privada solo a la Comisión. En el calendario público solo aparecerá el horario ocupado.
+          </p>
+
+          <button type="submit" id="sol-submit-btn" class="btn btn--primary btn--block">
+            Enviar solicitud de turno
+          </button>
+        </form>
+      </div>
+
+      <!-- Paso 2: Confirmación y botón opcional de WhatsApp -->
+      <div id="solicitud-success-wrap" class="modal-sheet__body success-view" hidden>
+        <div class="success-icon">✓</div>
+        <h4>¡Solicitud recibida!</h4>
+        <p class="success-desc">
+          Tu pedido ya figura en <strong>amarillo (Pendiente de confirmación)</strong> en el calendario.
+          La Comisión revisará disponibilidad y te confirmará a la brevedad.
+        </p>
+
+        <div id="solicitud-success-summary" class="summary-card"></div>
+
+        <div class="success-actions">
+          <a
+            id="solicitud-whatsapp-btn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--whatsapp btn--block"
+          >
+            Avisar por WhatsApp a la Comisión (opcional)
+          </a>
+          <button type="button" id="solicitud-success-close" class="btn btn--ghost btn--block">
+            Volver al calendario
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: ACCESO COMISIÓN (LOGIN PROTEGIDO)
+       ======================================================================= -->
+  <div id="modal-login" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-login-title" hidden>
+    <div class="modal-sheet modal-sheet--narrow">
+      <div class="modal-sheet__header">
+        <h3 id="modal-login-title">Acceso Comisión</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <p class="modal-intro">
+          Ingresá con las credenciales de la Comisión para aprobar pedidos, ver teléfonos y asignar encargados de llave.
+        </p>
+
+        <div id="login-demo-hint" class="inline-alert inline-alert--info" hidden></div>
+        <div id="login-error" class="inline-alert inline-alert--error" hidden></div>
+
+        <form id="form-login" class="booking-form">
+          <div id="login-email-wrap" class="field">
+            <label class="field-label" for="login-email">Correo de Comisión</label>
+            <input
+              id="login-email"
+              type="email"
+              class="input-control"
+              autocomplete="username"
+              placeholder="comision@gremio.org"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="login-password">Clave / Contraseña *</label>
+            <input
+              id="login-password"
+              type="password"
+              class="input-control"
+              autocomplete="current-password"
+              placeholder="Ingresá la clave de la Comisión"
+              required
+            />
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn--primary btn--block">
+            Ingresar al Panel
+          </button>
+
+          <button type="button" id="btn-toggle-login-email" class="btn-link" hidden>
+            Ingresar con otro correo individual
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: NUEVA RESERVA DIRECTA (SOLO COMISIÓN)
+       ======================================================================= -->
+  <div id="modal-reserva-directa" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-dir-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-sheet__header">
+        <h3 id="modal-dir-title">Nueva reserva directa (Confirmada)</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-sheet__body">
+        <form id="form-reserva-directa" class="booking-form">
+          <div class="field">
+            <label class="field-label" for="dir-fecha">Fecha *</label>
+            <input id="dir-fecha" type="date" class="input-control" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="dir-hora-inicio">Inicio *</label>
+              <select id="dir-hora-inicio" class="input-control" required></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="dir-hora-fin">Fin *</label>
+              <select id="dir-hora-fin" class="input-control" required></select>
+            </div>
+          </div>
+
+          <div id="dir-overlap-alert" class="inline-alert" hidden></div>
+
+          <div class="field">
+            <label class="field-label" for="dir-encargado">Encargado de Salón (llave) *</label>
+            <select id="dir-encargado" class="input-control" required></select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-tipo-uso">Tipo de uso *</label>
+            <select id="dir-tipo-uso" class="input-control" required>
+              <option value="privado">Evento privado</option>
+              <option value="taller">Taller / Actividad abierta</option>
+            </select>
+          </div>
+
+          <div id="dir-taller-extra" class="field" hidden>
+            <label class="field-label" for="dir-titulo-publico">Nombre público del taller</label>
+            <input id="dir-titulo-publico" type="text" class="input-control" maxlength="70" placeholder="Ej.: Taller de Guitarra" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-descripcion">Descripción *</label>
+            <textarea id="dir-descripcion" class="input-control" rows="2" maxlength="350" required></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="dir-nombre">Responsable *</label>
+            <input id="dir-nombre" type="text" class="input-control" maxlength="75" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label" for="dir-relacion">Relación *</label>
+              <select id="dir-relacion" class="input-control" required>
+                <option value="Afiliado">Afiliado/a</option>
+                <option value="Particular">Particular</option>
+                <option value="Profe">Profe</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="dir-telefono">WhatsApp *</label>
+              <input id="dir-telefono" type="tel" class="input-control" maxlength="25" required />
+            </div>
+          </div>
+
+          <button type="submit" id="dir-submit-btn" class="btn btn--primary btn--block">
+            Confirmar y agendar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: DIÁLOGO DE CONFIRMACIÓN PROPIO (COMPATIBLE CON FACEBOOK IAB)
+       ======================================================================= -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-sheet modal-sheet--narrow">
+      <div class="modal-sheet__header">
+        <h3 id="confirm-title">Confirmar</h3>
+      </div>
+      <div class="modal-sheet__body">
+        <p id="confirm-message" class="modal-intro"></p>
+        <div id="confirm-input-wrap" class="field" hidden>
+          <label id="confirm-input-label" class="field-label" for="confirm-input"></label>
+          <input id="confirm-input" type="text" class="input-control" maxlength="160" />
+        </div>
+        <div class="confirm-actions">
+          <button type="button" id="confirm-cancel-btn" class="btn btn--ghost">Cancelar</button>
+          <button type="button" id="confirm-ok-btn" class="btn btn--primary">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
+</file>
+
+<file path="manifest.webmanifest">
+{
+  "name": "Salón de Eventos del Gremio",
+  "short_name": "Salón Gremio",
+  "description": "Consultá disponibilidad y solicitá turnos para el Salón de Eventos del Gremio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F7FA",
+  "theme_color": "#163F5C",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+</file>
+
+<file path="netlify.toml">
+# Configuración lista para publicar gratis en Netlify
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+</file>
+
+<file path="README.md">
+# Salón de Eventos del Gremio — PWA de Reservas ($0 / Sin Servidor)
+
+Aplicación web progresiva (**PWA responsive**) optimizada para abrirse directamente desde el **navegador interno de Facebook en celulares**, sin registro para los afiliados y con panel protegido para la Comisión del gremio.
+
+## ¿Por qué Firebase (Plan Spark Gratis) y no un servidor propio?
+
+- **Costo \$0 real y permanente:** El plan Spark de Firebase **no se pausa por inactividad** (a diferencia de otros planes gratuitos que duermen la base a los 7 días).
+- **Sin servidor ni PC encendida:** El frontend es 100% estático (`HTML + CSS + JS Vanilla`) listo para alojarse gratis en **GitHub Pages, Netlify o Vercel**.
+- **Privacidad blindada por arquitectura (2 colecciones):**
+  - `disponibilidad/{id}`: pública (solo fecha, horario, estado y etiqueta `"Ocupado"` / nombre público del taller).
+  - `reservas/{id}`: privada (nombre completo, relación con el gremio, descripción y **teléfono WhatsApp**). Las reglas `firestore.rules` impiden que el público lea o liste esta colección.
+  - `comision_miembros/{id}`: privada (padrón de encargados habilitados para abrir y cerrar el salón).
+
+---
+
+## Estructura de Carpetas
+
+```text
+salon-de-eventos/
+├── index.html                   # App principal (Vista Pública + Panel Comisión)
+├── manifest.webmanifest         # Configuración PWA instalable en celular
+├── sw.js                        # Service Worker (shell estático, sin cachear DB)
+├── firestore.rules              # Reglas de seguridad listas para Firebase Console
+├── firestore.indexes.json       # Índices recomendados de Firestore
+├── netlify.toml                 # Configuración opcional lista para Netlify
+├── README.md                    # Esta guía
+├── assets/
+│   └── icon.svg                 # Ícono vectorial PWA y favicon
+├── css/
+│   └── styles.css               # Diseño mobile-first optimizado para Facebook IAB
+└── js/
+    ├── config.js                # Credenciales Firebase + datos del gremio + WhatsApp
+    ├── app.js                   # Controlador principal y autenticación
+    ├── utils/
+    │   ├── dates.js             # Calendario, franjas libres y detección de conflictos
+    │   └── ui.js                # Toasts, modales accesibles y enlaces WhatsApp
+    ├── services/
+    │   ├── store.js             # Selector automático: Firebase real o Modo Demo local
+    │   ├── firebase-store.js    # Conexión real a Firestore + Firebase Auth
+    │   └── demo-store.js        # Modo Demo local para probar sin configurar Firebase
+    └── views/
+        ├── public-view.js       # Calendario público + formulario de solicitud
+        └── admin-view.js        # Panel Comisión (Pendientes, Llave, Reasignación, Integrantes)
+```
+
+---
+
+## Prueba Inmediata (Modo Demo Local)
+
+Antes de configurar Firebase, ya podés probar la app localmente (abriendo con cualquier servidor estático como `npx serve .` o extensión Live Server):
+- Mientras `js/config.js` mantenga `PEGAR_AQUI_TU_API_KEY`, inicia automáticamente en **Modo Demo Local**.
+- Clave de prueba para **Acceso Comisión**: `comision2026`.
+
+---
+
+## Puesta en Marcha Real con Firebase (5 minutos, \$0)
+
+### Paso 1: Crear el proyecto en Firebase
+1. Entrá a [Firebase Console](https://console.firebase.google.com/) e iniciá sesión con una cuenta de Google del gremio.
+2. Creá un proyecto nuevo (por ejemplo `salon-gremio`) en el plan gratuito **Spark**.
+3. En la pantalla principal del proyecto, tocá el ícono **Web (`</>`)**, registralo y copiá el objeto `firebaseConfig`.
+
+### Paso 2: Pegar credenciales y datos del gremio
+Abrí `js/config.js` y completá:
+- `APP_CONFIG.nombreGremio`, `nombreSalon`, `direccionSalon`
+- `APP_CONFIG.whatsappComision` (con código de país, ej. `5491112345678`)
+- `APP_CONFIG.emailComisionPorDefecto` (ej. `comision@tugremio.org`)
+- `FIREBASE_CONFIG` con los valores que copiaste de Firebase Console.
+
+### Paso 3: Activar Firestore y pegar las Reglas de Seguridad
+1. En Firebase Console → **Compilación → Firestore Database** → **Crear base de datos** (modo producción, región más cercana como `southamerica-east1`).
+2. Andá a la pestaña **Reglas (Rules)**, borrá el contenido por defecto y pegá todo el contenido del archivo `firestore.rules`.
+3. Tocá **Publicar**.
+
+### Paso 4: Crear el acceso de la Comisión
+1. En Firebase Console → **Compilación → Authentication** → **Comenzar**.
+2. En **Sign-in method**, activá **Correo electrónico / contraseña** (dejá desactivados el resto).
+3. En la pestaña **Usuarios (Users)** → **Agregar usuario**:
+   - Creá una cuenta compartida (ej. `comision@tugremio.org` + la clave que acuerde la comisión) **y/o** cuentas individuales para cada miembro.
+   - *(Opcional)* Para reforzar todavía más las reglas, en `firestore.rules` podés descomentar la lista de correos permitidos dentro de `isComision()`.
+
+### Paso 5: Subir gratis a GitHub Pages o Netlify
+- **Opción A — Netlify Drop (más rápido):** Entrá a [app.netlify.com/drop](https://app.netlify.com/drop) y arrastrá la carpeta completa del proyecto. Te dará un link HTTPS en segundos.
+- **Opción B — GitHub Pages:** Subí los archivos a un repositorio público de GitHub → **Settings → Pages → Branch: `main` / `/ (root)` → Save**.
+
+### Paso 6: Vincular con la Página de Facebook del Gremio
+1. Copiá el enlace HTTPS publicado (ej. `https://salon-gremio.netlify.app`).
+2. En la Página oficial de Facebook del gremio:
+   - Configurá el **botón principal de acción** (ej. *"Reservar"* o *"Más información"*) apuntando a ese enlace.
+   - Creá una **publicación fijada** explicando que se puede consultar disponibilidad y pedir turno en 1 minuto desde el celular.
+</file>
+
+<file path="sw.js">
+const CACHE_NAME = "salon-gremio-v1";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./css/styles.css",
+  "./assets/icon.svg",
+  "./js/config.js",
+  "./js/app.js",
+  "./js/utils/dates.js",
+  "./js/utils/ui.js",
+  "./js/services/store.js",
+  "./js/services/firebase-store.js",
+  "./js/services/demo-store.js",
+  "./js/views/public-view.js",
+  "./js/views/admin-view.js"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  // Nunca cachear llamadas a Firebase, Google APIs o orígenes externos dinámicos
+  if (url.origin !== self.location.origin) return;
+
+  // Estrategia Network-First para garantizar que siempre vean la última versión
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+  );
+});
+</file>
+
+</files>

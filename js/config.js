@@ -1,74 +1,67 @@
 /**
  * ============================================================================
- * CONFIGURACIÓN GENERAL DE LA APLICACIÓN — SALÓN DE EVENTOS DEL GREMIO
+ * CONFIGURACIÓN GENERAL DE LA APLICACIÓN — SALÓN UNTER EL BOLSÓN
  * ============================================================================
- * Editá este archivo con los datos de tu gremio y tus credenciales de Firebase.
- *
- * IMPORTANTE:
- * Mientras `apiKey` sea "PEGAR_AQUI_TU_API_KEY", la app funcionará en
- * MODO DEMO LOCAL (sin conexión a internet) para que puedas probar todas las
- * pantallas, calendario, solicitudes, aprobaciones y cambio de encargado.
- * Apenas pegues tus credenciales reales de Firebase, se conectará en vivo.
  */
 
 export const APP_CONFIG = {
-  // Datos visibles del gremio y salón
+  // Datos visibles del gremio y salón (usados en app.js, public-view.js y admin-view.js)
   nombreGremio: "UnTER El Bolsón",
-  nombreSalon: "Salón de Eventos del Gremio",
+  nombreSalon: "Salón UnTER El Bolsón",
   direccionSalon: "Sede Central — Consultar llave con Comisión",
   descripcionPublica:
     "Consultá días disponibles y solicitá turno para eventos familiares o talleres.",
 
-  // WhatsApp de la comisión (solo dígitos, con código de país y área, sin + ni espacios)
-  // Ejemplo Argentina: "5491112345678"
-  whatsappComision: "5492944598230",
+  // WhatsApp de la comisión (solo dígitos: código país 54 + 9 + área + número, sin + ni espacios)
+  whatsappComision: "5492994605605",
 
   // Rango horario habilitado del salón (formato 24h, pasos de 30 min)
-  horarioApertura: 8,   // 08:00
-  horarioCierre: 24,    // 24:00 (00:00 medianoche)
+  horarioApertura: 8,   // 08:00 hs
+  horarioCierre: 24,    // 00:00 hs (medianoche)
   duracionMinimaMinutos: 60,
 
-  // Email compartido opcional para el login simplificado de la Comisión.
-  // Si dejás un email aquí (ej: "comision@tugremio.org"), los miembros de la
-  // comisión solo tendrán que escribir la clave compartida (aunque también
-  // pueden tocar "Usar otro correo" si cada uno tiene su propio usuario).
-  emailComisionPorDefecto: "comision@gremio.local",
+  // Correo por defecto en el login de Comisión (debe existir en Firebase Authentication -> Users)
+  emailComisionPorDefecto: "marcos21socram94@gmail.com",
 
-  // Clave solo válida en MODO DEMO LOCAL (cuando Firebase aún no está configurado)
+  // Clave de respaldo solo para Modo Demo Local (cuando Firebase no está activo)
   claveDemoComision: "LAcomision2026",
 
-  // Lista precargada inicial de miembros de la comisión (para carga rápida)
+  // Lista inicial de referencia (se administra luego desde la pestaña "Integrantes" del panel)
   comisionInicial: [
-    { nombre: "María xx", telefono: "x", rol: "x" },
-    { nombre: "Carlos xx", telefono: "x", rol: "x" },
-    { nombre: "Laura xx", telefono: "x", rol: "x x" },
-    { nombre: "Jorge xx", telefono: "x", rol: "x x" }
+    { nombre: "Secretaría General", telefono: "5492994605605", rol: "Comisión" },
+    { nombre: "Secretaría de Acción Social", telefono: "", rol: "Comisión" }
   ]
 };
 
 /**
- * Credenciales de tu proyecto en Firebase Console:
- * 1. Entrá a https://console.firebase.google.com/
- * 2. Creá un proyecto (Plan Spark - Gratis)
- * 3. Agregá una App Web (</>) y copiá el objeto `firebaseConfig` aquí abajo.
+ * Credenciales reales del proyecto "salon-unter" en Firebase Console
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "PEGAR_AQUI_TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.firebasestorage.app",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000000000"
+  apiKey: "AIzaSyDzmHzIo4id2YLOq66SUbdjK7aRkPAyDg8",
+  authDomain: "salon-unter.firebaseapp.com",
+  projectId: "salon-unter",
+  storageBucket: "salon-unter.firebasestorage.app",
+  messagingSenderId: "33678734303",
+  appId: "1:33678734303:web:c1c75d0dfdfcba4528ca6a"
 };
 
 /**
- * Detecta automáticamente si las credenciales de Firebase ya fueron cargadas.
+ * Verifica que las credenciales obligatorias de Firebase estén completas y sin placeholders.
  */
 export function isFirebaseConfigured() {
+  if (!FIREBASE_CONFIG || typeof FIREBASE_CONFIG !== "object") return false;
+
+  const apiKey = String(FIREBASE_CONFIG.apiKey || "").trim();
+  const authDomain = String(FIREBASE_CONFIG.authDomain || "").trim();
+  const projectId = String(FIREBASE_CONFIG.projectId || "").trim();
+  const appId = String(FIREBASE_CONFIG.appId || "").trim();
+
   return (
-    Boolean(FIREBASE_CONFIG.apiKey) &&
-    FIREBASE_CONFIG.apiKey !== "PEGAR_AQUI_TU_API_KEY" &&
-    Boolean(FIREBASE_CONFIG.projectId) &&
-    FIREBASE_CONFIG.projectId !== "TU_PROYECTO"
+    apiKey.length > 0 &&
+    !apiKey.includes("PEGAR_AQUI") &&
+    authDomain.length > 0 &&
+    projectId.length > 0 &&
+    !projectId.includes("TU_PROYECTO") &&
+    appId.length > 0
   );
 }
