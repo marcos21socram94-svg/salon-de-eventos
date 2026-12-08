@@ -1,7 +1,7 @@
 /**
  * Utilidades de interfaz (UI): escape XSS, notificaciones Toast,
  * diálogo de confirmación propio (compatible con navegador interno de Facebook)
- * y generador de enlaces WhatsApp.
+ * y generador de enlaces WhatsApp con normalización de números argentinos.
  */
 
 import { formatFechaHumana, formatHoraVisible } from "./dates.js";
@@ -12,25 +12,50 @@ import { formatFechaHumana, formatHoraVisible } from "./dates.js";
 export function escapeHTML(str) {
   if (str === null || str === undefined) return "";
   return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
 }
 
 /**
- * Limpia un número telefónico dejándolo solo con dígitos para enlaces wa.me.
+ * Limpia un número telefónico dejándolo solo con dígitos.
  */
 export function limpiarTelefono(tel) {
   return String(tel || "").replace(/\D+/g, "");
 }
 
 /**
+ * Normaliza teléfonos argentinos para `wa.me` (ej. "1136936785", "02944551234" o "+541158162314" -> "549...").
+ */
+export function normalizarTelefonoWhatsApp(tel) {
+  let digits = limpiarTelefono(tel);
+  if (!digits) return "";
+
+  // Quitar 0 inicial de discado nacional (ej: 02944... -> 2944...)
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+
+  // Número argentino local de 10 dígitos (código de área + número sin 15) -> anteponer 549
+  if (digits.length === 10) {
+    return `549${digits}`;
+  }
+
+  // Número con +54 sin el 9 móvil (12 dígitos: 54 + 10 dígitos) -> insertar el 9
+  if (digits.length === 12 && digits.startsWith("54") && !digits.startsWith("549")) {
+    return `549${digits.slice(2)}`;
+  }
+
+  return digits;
+}
+
+/**
  * Construye una URL segura de WhatsApp compatible con Facebook In-App Browser.
  */
 export function buildWhatsAppURL(numero, mensaje) {
-  const digits = limpiarTelefono(numero);
+  const digits = normalizarTelefonoWhatsApp(numero);
   if (!digits) return "#";
   return `https://wa.me/${digits}?text=${encodeURIComponent(mensaje)}`;
 }

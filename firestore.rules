@@ -3,34 +3,19 @@ rules_version = '2';
 /**
  * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
  *
- * Arquitectura de Privacidad en 2 Colecciones:
- * 1. `disponibilidad/{id}`: Solo contiene fecha, horario, estado y etiqueta pública
- *    ("Ocupado", "Pendiente" o nombre público del taller). Es legible por el público.
- * 2. `reservas/{id}`: Contiene datos privados del solicitante (nombre, teléfono WhatsApp,
- *    relación con el gremio, descripción interna, encargado asignado).
- *    El público SOLO puede crear solicitudes en estado "pendiente"; JAMÁS puede leerlas,
- *    listarlas ni modificarlas.
- * 3. `comision_miembros/{id}`: Padrón de encargados de llave. Solo accesible por la Comisión.
+ * Arquitectura de Privacidad y Concurrencia en 4 Colecciones:
+ * 1. `disponibilidad/{id}`: Pública (solo fecha, horario, estado y etiqueta pública).
+ * 2. `reservas/{id}`: Privada (nombre, WhatsApp, relación, descripción, encargado).
+ *    El público solo puede crear solicitudes en estado "pendiente".
+ * 3. `comision_miembros/{id}`: Privada (padrón de encargados habilitados de llave).
+ * 4. `agenda_dias/{YYYY-MM-DD}`: Privada (documento candado diario para transacciones
+ *    atómicas anti-doble-reserva cuando dos miembros confirman al mismo tiempo).
  */
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // -------------------------------------------------------------------------
-    // Helpers de autenticación y validación
-    // -------------------------------------------------------------------------
-
-    // Autenticado como miembro de la comisión mediante Firebase Authentication.
-    // IMPORTANTE: En Firebase Console -> Authentication -> Sign-in method,
-    // habilitá solo "Correo electrónico/contraseña" y creá manualmente las cuentas
-    // de la comisión (la app no ofrece registro público).
-    // Si querés reforzar aún más, podés listar los correos permitidos abajo:
     function isComision() {
       return request.auth != null;
-      // Ejemplo opcional de lista cerrada de correos:
-      // return request.auth != null && request.auth.token.email in [
-      //   'comision@tugremio.org',
-      //   'maria@tugremio.org'
-      // ];
     }
 
     function isValidDate(val) {
@@ -61,11 +46,8 @@ service cloud.firestore {
     // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
     // -------------------------------------------------------------------------
     match /disponibilidad/{reservaId} {
-      // Cualquier visitante desde Facebook puede ver días ocupados/pendientes
       allow read: if true;
 
-      // El público solo puede crear un bloqueo temporal en estado "pendiente"
-      // y ÚNICAMENTE con los campos públicos permitidos (nunca teléfonos ni nombres)
       allow create: if
         isComision()
         || (
@@ -87,7 +69,6 @@ service cloud.firestore {
           && nonEmptyString(request.resource.data.etiquetaPublica, 80)
         );
 
-      // Solo la Comisión puede confirmar, editar o liberar (borrar) franjas
       allow update, delete: if isComision();
     }
 
@@ -95,10 +76,8 @@ service cloud.firestore {
     // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
     // -------------------------------------------------------------------------
     match /reservas/{reservaId} {
-      // NUNCA legible por el público: protege teléfonos y datos personales
       allow read: if isComision();
 
-      // El público puede enviar una solicitud nueva en estado "pendiente"
       allow create: if
         isComision()
         || (
@@ -134,7 +113,6 @@ service cloud.firestore {
           && nonEmptyString(request.resource.data.telefono, 30)
         );
 
-      // Solo la Comisión puede aprobar, reasignar encargado, rechazar o cancelar
       allow update, delete: if isComision();
     }
 
@@ -142,6 +120,13 @@ service cloud.firestore {
     // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
     // -------------------------------------------------------------------------
     match /comision_miembros/{miembroId} {
+      allow read, write: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CANDADO DIARIO PARA TRANSACCIONES ANTI-DOBLE-RESERVA
+    // -------------------------------------------------------------------------
+    match /agenda_dias/{fecha} {
       allow read, write: if isComision();
     }
 
