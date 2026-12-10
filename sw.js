@@ -1,4 +1,4 @@
-const CACHE_NAME = "salon-gremio-v2";
+const CACHE_NAME = "salon-gremio-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

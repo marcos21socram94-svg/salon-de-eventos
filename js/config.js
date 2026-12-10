@@ -46,6 +46,22 @@ export const FIREBASE_CONFIG = {
 };
 
 /**
+ * Clave pública (Site Key) de Google reCAPTCHA v3 para Firebase App Check.
+ * Pegala aquí desde Google reCAPTCHA / Firebase Console -> App Check para proteger
+ * Firestore y Authentication contra bots sin requerir plan Blaze.
+ * Mientras conserve "PEGAR_AQUI", la app funciona sin inicializar App Check.
+ */
+export const APP_CHECK_SITE_KEY = "6LcutEquAAAAAClWufc_59D05tc4C1Clxc4ZGFe-";
+
+/**
+ * Verifica que la Site Key de App Check esté configurada y sin placeholders.
+ */
+export function isAppCheckConfigured() {
+  const key = String(APP_CHECK_SITE_KEY || "").trim();
+  return key.length > 0 && !key.includes("PEGAR_AQUI");
+}
+
+/**
  * Verifica que las credenciales obligatorias de Firebase estén completas y sin placeholders.
  */
 export function isFirebaseConfigured() {

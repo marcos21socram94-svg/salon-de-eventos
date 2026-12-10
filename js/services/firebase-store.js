@@ -12,6 +12,10 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
+  initializeAppCheck,
+  ReCaptchaV3Provider
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import {
   getFirestore,
   collection,
   doc,
@@ -23,6 +27,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   writeBatch,
   runTransaction,
@@ -38,7 +43,12 @@ import {
   inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-import { FIREBASE_CONFIG, APP_CONFIG } from "../config.js";
+import {
+  FIREBASE_CONFIG,
+  APP_CONFIG,
+  APP_CHECK_SITE_KEY,
+  isAppCheckConfigured
+} from "../config.js";
 import {
   getHoyISO,
   addDaysISO,
@@ -52,6 +62,18 @@ const DIAS_HISTORIAL_PUBLICO = 30;
 
 export function createFirebaseStore() {
   const app = initializeApp(FIREBASE_CONFIG);
+
+  if (isAppCheckConfigured()) {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY.trim()),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (err) {
+      console.warn("No se pudo inicializar Firebase App Check:", err);
+    }
+  }
+
   const db = getFirestore(app);
   const auth = getAuth(app);
 
@@ -137,7 +159,8 @@ export function createFirebaseStore() {
       const q = query(
         colDisponibilidad(),
         where("fecha", ">=", fechaCorte),
-        orderBy("fecha", "asc")
+        orderBy("fecha", "asc"),
+        limit(100)
       );
       return onSnapshot(
         q,
@@ -202,7 +225,11 @@ export function createFirebaseStore() {
      * la exclusividad horaria se garantiza atómicamente al confirmar.
      */
     async crearSolicitudPublica(payload) {
-      const qDia = query(colDisponibilidad(), where("fecha", "==", payload.fecha));
+      const qDia = query(
+        colDisponibilidad(),
+        where("fecha", "==", payload.fecha),
+        limit(50)
+      );
       const snapDia = await getDocs(qDia);
       const conflicto = snapDia.docs
         .map((d) => ({ id: d.id, ...d.data() }))

@@ -1,138 +1,142 @@
-rules_version = '2';
+  rules_version = '2';
 
-/**
- * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
- *
- * Arquitectura de Privacidad y Concurrencia en 4 Colecciones:
- * 1. `disponibilidad/{id}`: Pública (solo fecha, horario, estado y etiqueta pública).
- * 2. `reservas/{id}`: Privada (nombre, WhatsApp, relación, descripción, encargado).
- *    El público solo puede crear solicitudes en estado "pendiente".
- * 3. `comision_miembros/{id}`: Privada (padrón de encargados habilitados de llave).
- * 4. `agenda_dias/{YYYY-MM-DD}`: Privada (documento candado diario para transacciones
- *    atómicas anti-doble-reserva cuando dos miembros confirman al mismo tiempo).
- */
-service cloud.firestore {
-  match /databases/{database}/documents {
+  /**
+  * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
+  *
+  * Arquitectura de Privacidad y Concurrencia en 4 Colecciones:
+  * 1. `disponibilidad/{id}`: Pública (solo fecha, horario, estado y etiqueta pública).
+  * 2. `reservas/{id}`: Privada (nombre, WhatsApp, relación, descripción, encargado).
+  *    El público solo puede crear solicitudes en estado "pendiente".
+  * 3. `comision_miembros/{id}`: Privada (padrón de encargados habilitados de llave).
+  * 4. `agenda_dias/{YYYY-MM-DD}`: Privada (documento candado diario para transacciones
+  *    atómicas anti-doble-reserva cuando dos miembros confirman al mismo tiempo).
+  */
+  service cloud.firestore {
+    match /databases/{database}/documents {
 
-    function isComision() {
-      return request.auth != null;
-    }
+      function isComision() {
+        return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'password';
+      }
 
-    function isValidDate(val) {
-      return val is string && val.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
-    }
+      function isValidDate(val) {
+        return val is string && val.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+      }
 
-    function isValidTime(val) {
-      return val is string && val.matches('^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$');
-    }
+      function isValidTime(val) {
+        return val is string && val.matches('^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$');
+      }
 
-    function isValidTipoUso(val) {
-      return val in ['privado', 'taller'];
-    }
+      function isValidTipoUso(val) {
+        return val in ['privado', 'taller'];
+      }
 
-    function isValidRelacion(val) {
-      return val in ['Afiliado', 'Particular', 'Profe'];
-    }
+      function isValidRelacion(val) {
+        return val in ['Afiliado', 'Particular', 'Profe'];
+      }
 
-    function nonEmptyString(val, maxLen) {
-      return val is string && val.size() > 0 && val.size() <= maxLen;
-    }
+      function nonEmptyString(val, maxLen) {
+        return val is string && val.size() > 0 && val.size() <= maxLen;
+      }
 
-    function optionalString(val, maxLen) {
-      return val == null || (val is string && val.size() <= maxLen);
-    }
+      function optionalString(val, maxLen) {
+        return val == null || (val is string && val.size() <= maxLen);
+      }
 
-    // -------------------------------------------------------------------------
-    // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
-    // -------------------------------------------------------------------------
-    match /disponibilidad/{reservaId} {
-      allow read: if true;
+      // -------------------------------------------------------------------------
+      // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
+      // -------------------------------------------------------------------------
+      match /disponibilidad/{reservaId} {
+        allow get: if true;
+        allow list: if isComision() || (request.query.limit != null && request.query.limit <= 100);
 
-      allow create: if
-        isComision()
-        || (
-          request.resource.data.keys().hasOnly([
-            'fecha',
-            'horaInicio',
-            'horaFin',
-            'estado',
-            'tipoUso',
-            'etiquetaPublica',
-            'creadoEn'
-          ])
-          && request.resource.data.estado == 'pendiente'
-          && isValidDate(request.resource.data.fecha)
-          && isValidTime(request.resource.data.horaInicio)
-          && isValidTime(request.resource.data.horaFin)
-          && request.resource.data.horaInicio < request.resource.data.horaFin
-          && isValidTipoUso(request.resource.data.tipoUso)
-          && nonEmptyString(request.resource.data.etiquetaPublica, 80)
-        );
+        allow create: if
+          isComision()
+          || (
+            request.resource.data.keys().hasOnly([
+              'fecha',
+              'horaInicio',
+              'horaFin',
+              'estado',
+              'tipoUso',
+              'etiquetaPublica',
+              'creadoEn'
+            ])
+            && request.resource.data.estado == 'pendiente'
+            && isValidDate(request.resource.data.fecha)
+            && isValidTime(request.resource.data.horaInicio)
+            && isValidTime(request.resource.data.horaFin)
+            && request.resource.data.horaInicio < request.resource.data.horaFin
+            && isValidTipoUso(request.resource.data.tipoUso)
+            && nonEmptyString(request.resource.data.etiquetaPublica, 80)
+            && request.resource.data.creadoEn == request.time
+          );
 
-      allow update, delete: if isComision();
-    }
+        allow update, delete: if isComision();
+      }
 
-    // -------------------------------------------------------------------------
-    // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
-    // -------------------------------------------------------------------------
-    match /reservas/{reservaId} {
-      allow read: if isComision();
+      // -------------------------------------------------------------------------
+      // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
+      // -------------------------------------------------------------------------
+      match /reservas/{reservaId} {
+        allow read: if isComision();
 
-      allow create: if
-        isComision()
-        || (
-          request.resource.data.keys().hasOnly([
-            'fecha',
-            'horaInicio',
-            'horaFin',
-            'tipoUso',
-            'tituloPublico',
-            'mostrarTituloPublico',
-            'descripcion',
-            'responsableNombre',
-            'relacionGremio',
-            'telefono',
-            'estado',
-            'encargadoId',
-            'encargadoNombre',
-            'creadoEn'
-          ])
-          && request.resource.data.estado == 'pendiente'
-          && request.resource.data.encargadoId == null
-          && request.resource.data.encargadoNombre == null
-          && isValidDate(request.resource.data.fecha)
-          && isValidTime(request.resource.data.horaInicio)
-          && isValidTime(request.resource.data.horaFin)
-          && request.resource.data.horaInicio < request.resource.data.horaFin
-          && isValidTipoUso(request.resource.data.tipoUso)
-          && optionalString(request.resource.data.tituloPublico, 80)
-          && request.resource.data.mostrarTituloPublico is bool
-          && nonEmptyString(request.resource.data.descripcion, 400)
-          && nonEmptyString(request.resource.data.responsableNombre, 80)
-          && isValidRelacion(request.resource.data.relacionGremio)
-          && nonEmptyString(request.resource.data.telefono, 30)
-        );
+        allow create: if
+          isComision()
+          || (
+            request.resource.data.keys().hasOnly([
+              'fecha',
+              'horaInicio',
+              'horaFin',
+              'tipoUso',
+              'tituloPublico',
+              'mostrarTituloPublico',
+              'descripcion',
+              'responsableNombre',
+              'relacionGremio',
+              'telefono',
+              'estado',
+              'encargadoId',
+              'encargadoNombre',
+              'creadoEn'
+            ])
+            && request.resource.data.estado == 'pendiente'
+            && request.resource.data.encargadoId == null
+            && request.resource.data.encargadoNombre == null
+            && isValidDate(request.resource.data.fecha)
+            && isValidTime(request.resource.data.horaInicio)
+            && isValidTime(request.resource.data.horaFin)
+            && request.resource.data.horaInicio < request.resource.data.horaFin
+            && isValidTipoUso(request.resource.data.tipoUso)
+            && optionalString(request.resource.data.tituloPublico, 80)
+            && request.resource.data.mostrarTituloPublico is bool
+            && nonEmptyString(request.resource.data.descripcion, 400)
+            && nonEmptyString(request.resource.data.responsableNombre, 80)
+            && isValidRelacion(request.resource.data.relacionGremio)
+            && nonEmptyString(request.resource.data.telefono, 30)
+            && request.resource.data.creadoEn == request.time
+          );
 
-      allow update, delete: if isComision();
-    }
+        allow update, delete: if isComision();
+      }
 
-    // -------------------------------------------------------------------------
-    // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
-    // -------------------------------------------------------------------------
-    match /comision_miembros/{miembroId} {
-      allow read, write: if isComision();
-    }
+      // -------------------------------------------------------------------------
+      // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
+      // -------------------------------------------------------------------------
+      match /comision_miembros/{miembroId} {
+        allow read, write: if isComision();
+      }
 
-    // -------------------------------------------------------------------------
-    // 4. CANDADO DIARIO PARA TRANSACCIONES ANTI-DOBLE-RESERVA
-    // -------------------------------------------------------------------------
-    match /agenda_dias/{fecha} {
-      allow read, write: if isComision();
-    }
+      // -------------------------------------------------------------------------
+      // 4. CANDADO DIARIO PARA TRANSACCIONES ANTI-DOBLE-RESERVA
+      // -------------------------------------------------------------------------
+      match /agenda_dias/{fecha} {
+        allow read, write: if isComision();
+      }
 
-    // Bloquear cualquier otra colección por defecto
-    match /{document=**} {
-      allow read, write: if false;
+      // Bloquear cualquier otra colección por defecto
+      match /{document=**} {
+        allow read, write: if false;
+      }
     }
   }
-}

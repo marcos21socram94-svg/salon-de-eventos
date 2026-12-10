@@ -15,6 +15,7 @@ import {
   formatHoraVisible,
   generarOpcionesHorario,
   timeToMinutes,
+  minutesToTime,
   buscarConflictos,
   calcularFranjasLibres,
   construirGrillaMes,
@@ -29,18 +30,67 @@ import {
   closeModal
 } from "../utils/ui.js";
 
+const RATE_LIMIT_KEY = "salon_unter_rate_limit_v1";
+const COOLDOWN_MS = 60_000;
+const VENTANA_HORA_MS = 3_600_000;
+const MAX_ENVIOS_POR_HORA = 3;
+
 export function createPublicView({ store }) {
-  const hoy = getHoyISO();
-  const hoyDate = parseDateISO(hoy);
+  const initialHoy = getHoyISO();
+  const hoyDate = parseDateISO(initialHoy);
+  let memorySubmitTimestamps = [];
 
   const state = {
     disponibilidad: [],
     viewYear: hoyDate.getFullYear(),
     viewMonth: hoyDate.getMonth(), // 0-based
-    selectedDate: hoy,
+    selectedDate: initialHoy,
     ultimaSolicitud: null,
     enviando: false
   };
+
+  function readSubmitTimestamps() {
+    const now = Date.now();
+    let list = memorySubmitTimestamps;
+    try {
+      const raw = window.localStorage.getItem(RATE_LIMIT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch {
+      // Fallback en memoria si localStorage no está disponible
+    }
+    return list.filter((ts) => typeof ts === "number" && now - ts < VENTANA_HORA_MS);
+  }
+
+  function recordSubmitTimestamp() {
+    const now = Date.now();
+    const recent = [...readSubmitTimestamps(), now];
+    memorySubmitTimestamps = recent;
+    try {
+      window.localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+    } catch {
+      // Ignorar si el almacenamiento está restringido
+    }
+  }
+
+  function checkRateLimit() {
+    const now = Date.now();
+    const recent = readSubmitTimestamps();
+    if (recent.length > 0) {
+      const last = Math.max(...recent);
+      const elapsed = now - last;
+      if (elapsed < COOLDOWN_MS) {
+        const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+        return `Por favor esperá ${waitSec} segundos antes de enviar otra solicitud.`;
+      }
+    }
+    if (recent.length >= MAX_ENVIOS_POR_HORA) {
+      return "Alcanzaste el límite de 3 solicitudes por hora desde este dispositivo. Si necesitás un cambio, contactá a la Comisión por WhatsApp.";
+    }
+    return null;
+  }
 
   // Referencias DOM
   const els = {
@@ -71,6 +121,7 @@ export function createPublicView({ store }) {
     inputNombre: document.getElementById("sol-nombre"),
     selectRelacion: document.getElementById("sol-relacion"),
     inputTelefono: document.getElementById("sol-telefono"),
+    inputHoneypot: document.getElementById("sol-website"),
     btnSubmit: document.getElementById("sol-submit-btn"),
 
     // Pantalla de éxito tras enviar
@@ -106,6 +157,7 @@ export function createPublicView({ store }) {
   }
 
   function renderCalendar() {
+    const hoy = getHoyISO();
     els.monthLabel.textContent = `${MESES_ES[state.viewMonth]} ${state.viewYear}`;
 
     const celdas = construirGrillaMes(state.viewYear, state.viewMonth);
@@ -177,6 +229,7 @@ export function createPublicView({ store }) {
   }
 
   function renderSelectedDay() {
+    const hoy = getHoyISO();
     const fecha = state.selectedDate;
     const isPast = fecha < hoy;
     const eventos = eventosDeFecha(fecha);
@@ -299,6 +352,7 @@ export function createPublicView({ store }) {
   // ===========================================================================
 
   function openBookingModal(fecha, horaInicioSugerida, horaFinSugerida) {
+    const hoy = getHoyISO();
     els.formWrap.hidden = false;
     els.successWrap.hidden = true;
     els.form.reset();
@@ -306,16 +360,28 @@ export function createPublicView({ store }) {
     els.inputFecha.min = hoy;
     els.inputFecha.value = fecha >= hoy ? fecha : hoy;
 
-    // Elegir horarios sugeridos coherentes
-    const defaultStart = horaInicioSugerida || "14:00";
-    let defaultEnd = horaFinSugerida || "18:00";
-    if (timeToMinutes(defaultEnd) - timeToMinutes(defaultStart) > 240 && !horaFinSugerida) {
-      defaultEnd = "18:00";
+    // Si el día está libre completo (ej. 08:00 a 24:00), sugerir bloque razonable 14:00 a 18:00
+    const aperturaStr = minutesToTime(APP_CONFIG.horarioApertura * 60);
+    const cierreStr = minutesToTime(APP_CONFIG.horarioCierre * 60);
+    const esDiaCompleto =
+      horaInicioSugerida === aperturaStr && horaFinSugerida === cierreStr;
+
+    const sugeridoInicio = !horaInicioSugerida || esDiaCompleto ? "14:00" : horaInicioSugerida;
+    const sugeridoFin = !horaFinSugerida || esDiaCompleto ? "18:00" : horaFinSugerida;
+
+    const minApertura = APP_CONFIG.horarioApertura * 60;
+    const maxCierre = APP_CONFIG.horarioCierre * 60;
+    const startMin = Math.max(
+      minApertura,
+      Math.min(maxCierre - APP_CONFIG.duracionMinimaMinutos, timeToMinutes(sugeridoInicio))
+    );
+    let endMin = Math.min(maxCierre, timeToMinutes(sugeridoFin));
+    if (endMin <= startMin) {
+      endMin = Math.min(maxCierre, startMin + Math.max(120, APP_CONFIG.duracionMinimaMinutos));
     }
-    if (timeToMinutes(defaultEnd) <= timeToMinutes(defaultStart)) {
-      const nextMin = Math.min(APP_CONFIG.horarioCierre * 60, timeToMinutes(defaultStart) + 120);
-      defaultEnd = `${String(Math.floor(nextMin / 60)).padStart(2, "0")}:${String(nextMin % 60).padStart(2, "0")}`;
-    }
+
+    const defaultStart = minutesToTime(startMin);
+    const defaultEnd = minutesToTime(endMin);
 
     els.selectInicio.value = defaultStart;
     els.selectFin.value = defaultEnd;
@@ -331,6 +397,7 @@ export function createPublicView({ store }) {
   }
 
   function validarHorarioEnVivo() {
+    const hoy = getHoyISO();
     const fecha = els.inputFecha.value;
     const inicio = els.selectInicio.value;
     const fin = els.selectFin.value;
@@ -402,7 +469,20 @@ export function createPublicView({ store }) {
   async function handleFormSubmit(e) {
     e.preventDefault();
     if (state.enviando) return;
+
+    // Bloqueo silencioso si un bot rellena el campo trampa invisible
+    if (els.inputHoneypot && els.inputHoneypot.value.trim() !== "") {
+      closeModal(els.modal);
+      return;
+    }
+
     if (!validarHorarioEnVivo()) return;
+
+    const rateLimitError = checkRateLimit();
+    if (rateLimitError) {
+      showToast(rateLimitError, "warning", 5000);
+      return;
+    }
 
     const payload = {
       fecha: els.inputFecha.value,
@@ -430,6 +510,7 @@ export function createPublicView({ store }) {
 
     try {
       const creada = await store.crearSolicitudPublica(payload);
+      recordSubmitTimestamp();
       state.ultimaSolicitud = creada;
       state.selectedDate = payload.fecha;
 
@@ -484,6 +565,7 @@ export function createPublicView({ store }) {
     });
 
     els.btnToday.addEventListener("click", () => {
+      const hoy = getHoyISO();
       const d = parseDateISO(hoy);
       state.viewYear = d.getFullYear();
       state.viewMonth = d.getMonth();

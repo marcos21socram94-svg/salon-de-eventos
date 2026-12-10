@@ -1936,458 +1936,6 @@ export function createDemoStore() {
 }
 </file>
 
-<file path="js/services/firebase-store.js">
-/**
- * Adaptador real de Firebase (Firestore + Firebase Authentication) — Plan Spark ($0).
- *
- * Arquitectura de seguridad en 2 colecciones:
- * - `disponibilidad/{id}`: pública (solo fecha, horario, estado y etiqueta pública).
- * - `reservas/{id}`: privada (teléfono, nombre, descripción, relación, encargado).
- * - `comision_miembros/{id}`: privada (lista de encargados habilitados de llave).
- */
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  writeBatch,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  setPersistence,
-  browserLocalPersistence,
-  inMemoryPersistence
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import { FIREBASE_CONFIG, APP_CONFIG } from "../config.js";
-import { haySuperposicion, formatHoraVisible } from "../utils/dates.js";
-import { computeEtiquetaPublica } from "../utils/ui.js";
-
-export function createFirebaseStore() {
-  const app = initializeApp(FIREBASE_CONFIG);
-  const db = getFirestore(app);
-  const auth = getAuth(app);
-
-  // En navegadores embebidos restrictivos (como Facebook IAB en modo privado),
-  // browserLocalPersistence puede fallar: hacemos fallback limpio a memoria.
-  setPersistence(auth, browserLocalPersistence).catch(() => {
-    setPersistence(auth, inMemoryPersistence).catch(() => {});
-  });
-
-  const colDisponibilidad = () => collection(db, "disponibilidad");
-  const colReservas = () => collection(db, "reservas");
-  const colMiembros = () => collection(db, "comision_miembros");
-
-  return {
-    mode: "firebase",
-
-    // =========================================================================
-    // AUTENTICACIÓN DE COMISIÓN
-    // =========================================================================
-    onAuthChange(callback) {
-      return onAuthStateChanged(auth, (user) => {
-        callback(user ? { uid: user.uid, email: user.email } : null);
-      });
-    },
-
-    async loginComision(email, password) {
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-        return { uid: cred.user.uid, email: cred.user.email };
-      } catch (err) {
-        const code = err?.code || "";
-        if (
-          code === "auth/invalid-credential" ||
-          code === "auth/wrong-password" ||
-          code === "auth/user-not-found" ||
-          code === "auth/invalid-email"
-        ) {
-          throw new Error("Correo o clave incorrectos. Verificá los datos con la Comisión.");
-        }
-        if (code === "auth/too-many-requests") {
-          throw new Error("Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo.");
-        }
-        throw new Error("No se pudo iniciar sesión. Verificá tu conexión y configuración de Firebase.");
-      }
-    },
-
-    async logoutComision() {
-      await signOut(auth);
-    },
-
-    // =========================================================================
-    // SUSCRIPCIONES EN TIEMPO REAL
-    // =========================================================================
-
-    /**
-     * Vista Pública: lee ÚNICAMENTE la colección `disponibilidad` (sin datos privados).
-     */
-    subscribeDisponibilidadPublica(onData, onError) {
-      const q = query(colDisponibilidad(), orderBy("fecha", "asc"));
-      return onSnapshot(
-        q,
-        (snap) => {
-          const items = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
-          onData(items);
-        },
-        (err) => {
-          console.error("Error leyendo disponibilidad:", err);
-          if (onError) onError(err);
-        }
-      );
-    },
-
-    /**
-     * Panel Comisión: lee todas las solicitudes/reservas con datos privados completos.
-     */
-    subscribeReservasPrivadas(onData, onError) {
-      const q = query(colReservas(), orderBy("fecha", "asc"));
-      return onSnapshot(
-        q,
-        (snap) => {
-          const items = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
-          onData(items);
-        },
-        (err) => {
-          console.error("Error leyendo reservas:", err);
-          if (onError) onError(err);
-        }
-      );
-    },
-
-    /**
-     * Panel Comisión: lee la lista de integrantes habilitados para abrir/cerrar el salón.
-     */
-    subscribeMiembrosComision(onData, onError) {
-      const q = query(colMiembros(), orderBy("nombre", "asc"));
-      return onSnapshot(
-        q,
-        (snap) => {
-          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          onData(items);
-        },
-        (err) => {
-          console.error("Error leyendo miembros:", err);
-          if (onError) onError(err);
-        }
-      );
-    },
-
-    // =========================================================================
-    // OPERACIONES PÚBLICAS
-    // =========================================================================
-
-    /**
-     * Crea una solicitud en estado PENDIENTE de forma atómica en ambas colecciones:
-     * - `reservas/{id}` (datos completos, privados)
-     * - `disponibilidad/{id}` (solo datos públicos seguros)
-     */
-    async crearSolicitudPublica(payload) {
-      // Validación contra eventos ya CONFIRMADOS ese día
-      const qDia = query(colDisponibilidad(), where("fecha", "==", payload.fecha));
-      const snapDia = await getDocs(qDia);
-      const conflicto = snapDia.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .find(
-          (ev) =>
-            ev.estado === "confirmado" &&
-            haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
-        );
-
-      if (conflicto) {
-        const err = new Error(
-          `El horario elegido se superpone con una reserva ya confirmada (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
-        );
-        err.code = "CONFLICTO_HORARIO";
-        throw err;
-      }
-
-      const nuevaRef = doc(colReservas());
-      const id = nuevaRef.id;
-      const dispRef = doc(db, "disponibilidad", id);
-
-      const etiquetaPublica = computeEtiquetaPublica({
-        tipoUso: payload.tipoUso,
-        tituloPublico: payload.tituloPublico,
-        mostrarTituloPublico: payload.mostrarTituloPublico,
-        estado: "pendiente"
-      });
-
-      const batch = writeBatch(db);
-
-      batch.set(nuevaRef, {
-        fecha: payload.fecha,
-        horaInicio: payload.horaInicio,
-        horaFin: payload.horaFin,
-        tipoUso: payload.tipoUso,
-        tituloPublico: payload.tituloPublico || "",
-        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
-        descripcion: payload.descripcion,
-        responsableNombre: payload.responsableNombre,
-        relacionGremio: payload.relacionGremio,
-        telefono: payload.telefono,
-        estado: "pendiente",
-        encargadoId: null,
-        encargadoNombre: null,
-        creadoEn: serverTimestamp()
-      });
-
-      batch.set(dispRef, {
-        fecha: payload.fecha,
-        horaInicio: payload.horaInicio,
-        horaFin: payload.horaFin,
-        estado: "pendiente",
-        tipoUso: payload.tipoUso,
-        etiquetaPublica,
-        creadoEn: serverTimestamp()
-      });
-
-      await batch.commit();
-      return { id, ...payload, estado: "pendiente", etiquetaPublica };
-    },
-
-    // =========================================================================
-    // OPERACIONES DE LA COMISIÓN
-    // =========================================================================
-
-    /**
-     * Aprueba una solicitud PENDIENTE:
-     * 1. Exige un Encargado de Salón seleccionado.
-     * 2. Verifica nuevamente en Firestore que no exista otro evento CONFIRMADO solapado.
-     * 3. Actualiza atómicamente `reservas` y `disponibilidad`.
-     */
-    async confirmarSolicitud(reservaId, encargado) {
-      if (!encargado || !encargado.id || !encargado.nombre) {
-        throw new Error("Debés seleccionar un Encargado de Salón antes de confirmar.");
-      }
-
-      const resRef = doc(db, "reservas", reservaId);
-      const resSnap = await getDoc(resRef);
-      if (!resSnap.exists()) {
-        throw new Error("La solicitud ya no existe.");
-      }
-      const target = { id: resSnap.id, ...resSnap.data() };
-
-      // Re-validar superposición en servidor antes de confirmar
-      const qConfirmados = query(
-        colReservas(),
-        where("fecha", "==", target.fecha),
-        where("estado", "==", "confirmado")
-      );
-      const snapConfirmados = await getDocs(qConfirmados);
-      const conflicto = snapConfirmados.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .find(
-          (ev) =>
-            ev.id !== reservaId &&
-            haySuperposicion(target.horaInicio, target.horaFin, ev.horaInicio, ev.horaFin)
-        );
-
-      if (conflicto) {
-        const err = new Error(
-          `No se puede confirmar: choca con el evento confirmado de ${conflicto.responsableNombre} (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
-        );
-        err.code = "CONFLICTO_HORARIO";
-        throw err;
-      }
-
-      const etiquetaPublica = computeEtiquetaPublica({
-        tipoUso: target.tipoUso,
-        tituloPublico: target.tituloPublico,
-        mostrarTituloPublico: target.mostrarTituloPublico,
-        estado: "confirmado"
-      });
-
-      const batch = writeBatch(db);
-      batch.update(resRef, {
-        estado: "confirmado",
-        encargadoId: encargado.id,
-        encargadoNombre: encargado.nombre,
-        confirmadoEn: serverTimestamp(),
-        actualizadoEn: serverTimestamp()
-      });
-
-      batch.set(
-        doc(db, "disponibilidad", reservaId),
-        {
-          fecha: target.fecha,
-          horaInicio: target.horaInicio,
-          horaFin: target.horaFin,
-          estado: "confirmado",
-          tipoUso: target.tipoUso,
-          etiquetaPublica,
-          creadoEn: target.creadoEn || serverTimestamp()
-        },
-        { merge: true }
-      );
-
-      await batch.commit();
-      return { ...target, estado: "confirmado", encargadoId: encargado.id, encargadoNombre: encargado.nombre };
-    },
-
-    /**
-     * Permite a la Comisión cargar directamente una reserva ya CONFIRMADA con encargado.
-     */
-    async crearReservaDirecta(payload, encargado) {
-      if (!encargado || !encargado.id || !encargado.nombre) {
-        throw new Error("Debés seleccionar un Encargado de Salón.");
-      }
-
-      const qConfirmados = query(
-        colReservas(),
-        where("fecha", "==", payload.fecha),
-        where("estado", "==", "confirmado")
-      );
-      const snapConfirmados = await getDocs(qConfirmados);
-      const conflicto = snapConfirmados.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .find((ev) => haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin));
-
-      if (conflicto) {
-        const err = new Error(
-          `Conflicto horario: ya existe una reserva confirmada de ${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs.`
-        );
-        err.code = "CONFLICTO_HORARIO";
-        throw err;
-      }
-
-      const nuevaRef = doc(colReservas());
-      const id = nuevaRef.id;
-      const dispRef = doc(db, "disponibilidad", id);
-
-      const etiquetaPublica = computeEtiquetaPublica({
-        tipoUso: payload.tipoUso,
-        tituloPublico: payload.tituloPublico,
-        mostrarTituloPublico: payload.mostrarTituloPublico,
-        estado: "confirmado"
-      });
-
-      const batch = writeBatch(db);
-      batch.set(nuevaRef, {
-        fecha: payload.fecha,
-        horaInicio: payload.horaInicio,
-        horaFin: payload.horaFin,
-        tipoUso: payload.tipoUso,
-        tituloPublico: payload.tituloPublico || "",
-        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
-        descripcion: payload.descripcion,
-        responsableNombre: payload.responsableNombre,
-        relacionGremio: payload.relacionGremio,
-        telefono: payload.telefono,
-        estado: "confirmado",
-        encargadoId: encargado.id,
-        encargadoNombre: encargado.nombre,
-        creadoEn: serverTimestamp(),
-        confirmadoEn: serverTimestamp(),
-        actualizadoEn: serverTimestamp()
-      });
-
-      batch.set(dispRef, {
-        fecha: payload.fecha,
-        horaInicio: payload.horaInicio,
-        horaFin: payload.horaFin,
-        estado: "confirmado",
-        tipoUso: payload.tipoUso,
-        etiquetaPublica,
-        creadoEn: serverTimestamp()
-      });
-
-      await batch.commit();
-      return { id, ...payload, estado: "confirmado", encargadoId: encargado.id, encargadoNombre: encargado.nombre };
-    },
-
-    /**
-     * Reasignación flexible de encargado con un solo clic sobre cualquier evento CONFIRMADO.
-     */
-    async reasignarEncargado(reservaId, encargado) {
-      if (!encargado || !encargado.id || !encargado.nombre) {
-        throw new Error("Encargado inválido.");
-      }
-      await updateDoc(doc(db, "reservas", reservaId), {
-        encargadoId: encargado.id,
-        encargadoNombre: encargado.nombre,
-        actualizadoEn: serverTimestamp()
-      });
-    },
-
-    /**
-     * Rechaza una solicitud pendiente o cancela una reserva confirmada.
-     * Conserva el registro histórico en `reservas` y libera inmediatamente el horario en `disponibilidad`.
-     */
-    async rechazarOCancelarReserva(reservaId, estadoFinal = "rechazado", motivo = "") {
-      const batch = writeBatch(db);
-      batch.update(doc(db, "reservas", reservaId), {
-        estado: estadoFinal,
-        motivoCancelacion: motivo || "",
-        actualizadoEn: serverTimestamp()
-      });
-      batch.delete(doc(db, "disponibilidad", reservaId));
-      await batch.commit();
-    },
-
-    // =========================================================================
-    // GESTIÓN DE INTEGRANTES DE LA COMISIÓN
-    // =========================================================================
-
-    async agregarMiembroComision({ nombre, telefono = "", rol = "" }) {
-      const limpio = nombre.trim();
-      if (!limpio) throw new Error("El nombre es obligatorio.");
-      await addDoc(colMiembros(), {
-        nombre: limpio,
-        telefono: telefono.trim(),
-        rol: rol.trim(),
-        activo: true,
-        creadoEn: serverTimestamp()
-      });
-    },
-
-    async actualizarMiembroComision(miembroId, cambios) {
-      await updateDoc(doc(db, "comision_miembros", miembroId), {
-        ...cambios,
-        actualizadoEn: serverTimestamp()
-      });
-    },
-
-    async eliminarMiembroComision(miembroId) {
-      await deleteDoc(doc(db, "comision_miembros", miembroId));
-    },
-
-    async cargarMiembrosIniciales() {
-      const batch = writeBatch(db);
-      for (const m of APP_CONFIG.comisionInicial) {
-        const ref = doc(colMiembros());
-        batch.set(ref, {
-          nombre: m.nombre,
-          telefono: m.telefono || "",
-          rol: m.rol || "",
-          activo: true,
-          creadoEn: serverTimestamp()
-        });
-      }
-      await batch.commit();
-    }
-  };
-}
-</file>
-
 <file path="js/services/store.js">
 /**
  * Fachada unificada de datos:
@@ -2655,202 +2203,6 @@ export function evaluarEstadoDia(eventosDelDia, apertura = 8, cierre = 24, minDu
   }
 
   return "parcial";
-}
-</file>
-
-<file path="js/utils/ui.js">
-/**
- * Utilidades de interfaz (UI): escape XSS, notificaciones Toast,
- * diálogo de confirmación propio (compatible con navegador interno de Facebook)
- * y generador de enlaces WhatsApp.
- */
-
-import { formatFechaHumana, formatHoraVisible } from "./dates.js";
-
-/**
- * Escapa texto para evitar inyección HTML/XSS en plantillas dinámicas.
- */
-export function escapeHTML(str) {
-  if (str === null || str === undefined) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-/**
- * Limpia un número telefónico dejándolo solo con dígitos para enlaces wa.me.
- */
-export function limpiarTelefono(tel) {
-  return String(tel || "").replace(/\D+/g, "");
-}
-
-/**
- * Construye una URL segura de WhatsApp compatible con Facebook In-App Browser.
- */
-export function buildWhatsAppURL(numero, mensaje) {
-  const digits = limpiarTelefono(numero);
-  if (!digits) return "#";
-  return `https://wa.me/${digits}?text=${encodeURIComponent(mensaje)}`;
-}
-
-/**
- * Mensaje pre-armado para que un afiliado/vecino avise a la comisión de su solicitud.
- */
-export function buildMensajeSolicitudComision(reserva, nombreSalon) {
-  const tipo = reserva.tipoUso === "taller" ? "Taller / Actividad" : "Evento privado";
-  return [
-    `Hola Comisión! Acabo de solicitar turno para el ${nombreSalon}:`,
-    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
-    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
-    `• Uso: ${tipo}`,
-    `• Actividad: ${reserva.descripcion}`,
-    `• Responsable: ${reserva.responsableNombre} (${reserva.relacionGremio})`,
-    `Quedo a la espera de la confirmación. ¡Gracias!`
-  ].join("\n");
-}
-
-/**
- * Mensaje pre-armado para que la comisión avise al solicitante que su reserva fue confirmada.
- */
-export function buildMensajeConfirmacionCliente(reserva, nombreSalon) {
-  return [
-    `Hola ${reserva.responsableNombre}! Te confirmamos tu reserva en el ${nombreSalon}:`,
-    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
-    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
-    `• Encargado de salón (llave y apertura): ${reserva.encargadoNombre}`,
-    `Cualquier cambio avisanos con anticipación. ¡Saludos!`
-  ].join("\n");
-}
-
-/**
- * Muestra una notificación Toast no bloqueante.
- * @param {string} message
- * @param {'info'|'success'|'warning'|'error'} type
- * @param {number} duration
- */
-export function showToast(message, type = "info", duration = 3600) {
-  const container = document.getElementById("toast-container");
-  if (!container) return;
-
-  const toast = document.createElement("div");
-  toast.className = `toast toast--${type}`;
-  toast.setAttribute("role", "status");
-  toast.textContent = message;
-
-  container.appendChild(toast);
-  requestAnimationFrame(() => toast.classList.add("is-visible"));
-
-  setTimeout(() => {
-    toast.classList.remove("is-visible");
-    setTimeout(() => toast.remove(), 260);
-  }, duration);
-}
-
-/**
- * Abre un modal por su elemento o ID y gestiona el bloqueo de scroll.
- */
-export function openModal(modalOrId) {
-  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
-  if (!el) return;
-  el.hidden = false;
-  requestAnimationFrame(() => el.classList.add("is-open"));
-  document.body.classList.add("modal-open");
-}
-
-/**
- * Cierra un modal por su elemento o ID.
- */
-export function closeModal(modalOrId) {
-  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
-  if (!el) return;
-  el.classList.remove("is-open");
-  setTimeout(() => {
-    el.hidden = true;
-    const anyOpen = document.querySelector(".modal-backdrop.is-open");
-    if (!anyOpen) document.body.classList.remove("modal-open");
-  }, 180);
-}
-
-/**
- * Diálogo de confirmación accesible propio (evita window.confirm() que falla en Facebook IAB).
- * Devuelve Promise<{ confirmed: boolean, inputValue: string }>
- */
-export function confirmDialog({
-  title = "Confirmar acción",
-  message = "",
-  confirmText = "Confirmar",
-  cancelText = "Cancelar",
-  danger = false,
-  showInput = false,
-  inputLabel = "",
-  inputPlaceholder = ""
-}) {
-  return new Promise((resolve) => {
-    const modal = document.getElementById("modal-confirm");
-    const titleEl = document.getElementById("confirm-title");
-    const msgEl = document.getElementById("confirm-message");
-    const inputWrap = document.getElementById("confirm-input-wrap");
-    const inputLabelEl = document.getElementById("confirm-input-label");
-    const inputEl = document.getElementById("confirm-input");
-    const btnCancel = document.getElementById("confirm-cancel-btn");
-    const btnOk = document.getElementById("confirm-ok-btn");
-
-    titleEl.textContent = title;
-    msgEl.textContent = message;
-    btnCancel.textContent = cancelText;
-    btnOk.textContent = confirmText;
-    btnOk.className = danger ? "btn btn--danger" : "btn btn--primary";
-
-    if (showInput) {
-      inputWrap.hidden = false;
-      inputLabelEl.textContent = inputLabel;
-      inputEl.placeholder = inputPlaceholder;
-      inputEl.value = "";
-    } else {
-      inputWrap.hidden = true;
-      inputEl.value = "";
-    }
-
-    const cleanup = (confirmed) => {
-      btnCancel.removeEventListener("click", onCancel);
-      btnOk.removeEventListener("click", onOk);
-      modal.removeEventListener("click", onBackdrop);
-      closeModal(modal);
-      resolve({ confirmed, inputValue: inputEl.value.trim() });
-    };
-
-    const onCancel = () => cleanup(false);
-    const onOk = () => cleanup(true);
-    const onBackdrop = (e) => {
-      if (e.target === modal) cleanup(false);
-    };
-
-    btnCancel.addEventListener("click", onCancel);
-    btnOk.addEventListener("click", onOk);
-    modal.addEventListener("click", onBackdrop);
-
-    openModal(modal);
-    if (showInput) {
-      setTimeout(() => inputEl.focus(), 120);
-    }
-  });
-}
-
-/**
- * Calcula la etiqueta pública segura (sin exponer datos personales) para mostrar en el calendario.
- */
-export function computeEtiquetaPublica({ tipoUso, tituloPublico, mostrarTituloPublico, estado }) {
-  if (tipoUso === "taller") {
-    const limpio = String(tituloPublico || "").trim();
-    if (mostrarTituloPublico && limpio) {
-      return limpio.slice(0, 70);
-    }
-    return estado === "confirmado" ? "Taller / Actividad" : "Solicitud de taller";
-  }
-  return estado === "confirmado" ? "Ocupado" : "Pendiente de confirmación";
 }
 </file>
 
@@ -4720,19 +4072,6 @@ node_modules/
 </html>
 </file>
 
-<file path="firebase.json">
-{
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ]
-  }
-}
-</file>
-
 <file path="firestore.indexes.json">
 {
   "indexes": [
@@ -4754,162 +4093,6 @@ node_modules/
     }
   ],
   "fieldOverrides": []
-}
-</file>
-
-<file path="firestore.rules">
-rules_version = '2';
-
-/**
- * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
- *
- * Arquitectura de Privacidad en 2 Colecciones:
- * 1. `disponibilidad/{id}`: Solo contiene fecha, horario, estado y etiqueta pública
- *    ("Ocupado", "Pendiente" o nombre público del taller). Es legible por el público.
- * 2. `reservas/{id}`: Contiene datos privados del solicitante (nombre, teléfono WhatsApp,
- *    relación con el gremio, descripción interna, encargado asignado).
- *    El público SOLO puede crear solicitudes en estado "pendiente"; JAMÁS puede leerlas,
- *    listarlas ni modificarlas.
- * 3. `comision_miembros/{id}`: Padrón de encargados de llave. Solo accesible por la Comisión.
- */
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // -------------------------------------------------------------------------
-    // Helpers de autenticación y validación
-    // -------------------------------------------------------------------------
-
-    // Autenticado como miembro de la comisión mediante Firebase Authentication.
-    // IMPORTANTE: En Firebase Console -> Authentication -> Sign-in method,
-    // habilitá solo "Correo electrónico/contraseña" y creá manualmente las cuentas
-    // de la comisión (la app no ofrece registro público).
-    // Si querés reforzar aún más, podés listar los correos permitidos abajo:
-    function isComision() {
-      return request.auth != null;
-      // Ejemplo opcional de lista cerrada de correos:
-      // return request.auth != null && request.auth.token.email in [
-      //   'comision@tugremio.org',
-      //   'maria@tugremio.org'
-      // ];
-    }
-
-    function isValidDate(val) {
-      return val is string && val.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
-    }
-
-    function isValidTime(val) {
-      return val is string && val.matches('^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$');
-    }
-
-    function isValidTipoUso(val) {
-      return val in ['privado', 'taller'];
-    }
-
-    function isValidRelacion(val) {
-      return val in ['Afiliado', 'Particular', 'Profe'];
-    }
-
-    function nonEmptyString(val, maxLen) {
-      return val is string && val.size() > 0 && val.size() <= maxLen;
-    }
-
-    function optionalString(val, maxLen) {
-      return val == null || (val is string && val.size() <= maxLen);
-    }
-
-    // -------------------------------------------------------------------------
-    // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
-    // -------------------------------------------------------------------------
-    match /disponibilidad/{reservaId} {
-      // Cualquier visitante desde Facebook puede ver días ocupados/pendientes
-      allow read: if true;
-
-      // El público solo puede crear un bloqueo temporal en estado "pendiente"
-      // y ÚNICAMENTE con los campos públicos permitidos (nunca teléfonos ni nombres)
-      allow create: if
-        isComision()
-        || (
-          request.resource.data.keys().hasOnly([
-            'fecha',
-            'horaInicio',
-            'horaFin',
-            'estado',
-            'tipoUso',
-            'etiquetaPublica',
-            'creadoEn'
-          ])
-          && request.resource.data.estado == 'pendiente'
-          && isValidDate(request.resource.data.fecha)
-          && isValidTime(request.resource.data.horaInicio)
-          && isValidTime(request.resource.data.horaFin)
-          && request.resource.data.horaInicio < request.resource.data.horaFin
-          && isValidTipoUso(request.resource.data.tipoUso)
-          && nonEmptyString(request.resource.data.etiquetaPublica, 80)
-        );
-
-      // Solo la Comisión puede confirmar, editar o liberar (borrar) franjas
-      allow update, delete: if isComision();
-    }
-
-    // -------------------------------------------------------------------------
-    // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
-    // -------------------------------------------------------------------------
-    match /reservas/{reservaId} {
-      // NUNCA legible por el público: protege teléfonos y datos personales
-      allow read: if isComision();
-
-      // El público puede enviar una solicitud nueva en estado "pendiente"
-      allow create: if
-        isComision()
-        || (
-          request.resource.data.keys().hasOnly([
-            'fecha',
-            'horaInicio',
-            'horaFin',
-            'tipoUso',
-            'tituloPublico',
-            'mostrarTituloPublico',
-            'descripcion',
-            'responsableNombre',
-            'relacionGremio',
-            'telefono',
-            'estado',
-            'encargadoId',
-            'encargadoNombre',
-            'creadoEn'
-          ])
-          && request.resource.data.estado == 'pendiente'
-          && request.resource.data.encargadoId == null
-          && request.resource.data.encargadoNombre == null
-          && isValidDate(request.resource.data.fecha)
-          && isValidTime(request.resource.data.horaInicio)
-          && isValidTime(request.resource.data.horaFin)
-          && request.resource.data.horaInicio < request.resource.data.horaFin
-          && isValidTipoUso(request.resource.data.tipoUso)
-          && optionalString(request.resource.data.tituloPublico, 80)
-          && request.resource.data.mostrarTituloPublico is bool
-          && nonEmptyString(request.resource.data.descripcion, 400)
-          && nonEmptyString(request.resource.data.responsableNombre, 80)
-          && isValidRelacion(request.resource.data.relacionGremio)
-          && nonEmptyString(request.resource.data.telefono, 30)
-        );
-
-      // Solo la Comisión puede aprobar, reasignar encargado, rechazar o cancelar
-      allow update, delete: if isComision();
-    }
-
-    // -------------------------------------------------------------------------
-    // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
-    // -------------------------------------------------------------------------
-    match /comision_miembros/{miembroId} {
-      allow read, write: if isComision();
-    }
-
-    // Bloquear cualquier otra colección por defecto
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
 }
 </file>
 
@@ -5640,62 +4823,796 @@ Abrí `js/config.js` y completá:
    - Creá una **publicación fijada** explicando que se puede consultar disponibilidad y pedir turno en 1 minuto desde el celular.
 </file>
 
-<file path="sw.js">
-const CACHE_NAME = "salon-gremio-v1";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./css/styles.css",
-  "./assets/icon.svg",
-  "./js/config.js",
-  "./js/app.js",
-  "./js/utils/dates.js",
-  "./js/utils/ui.js",
-  "./js/services/store.js",
-  "./js/services/firebase-store.js",
-  "./js/services/demo-store.js",
-  "./js/views/public-view.js",
-  "./js/views/admin-view.js"
-];
+<file path="js/services/firebase-store.js">
+/**
+ * Adaptador real de Firebase (Firestore + Firebase Authentication) — Plan Spark ($0).
+ *
+ * Arquitectura blindada:
+ * - `disponibilidad/{id}`: pública (solo fecha, horario, estado y etiqueta pública).
+ *   Filtrada automáticamente desde 30 días atrás para cuidar la cuota gratuita Spark.
+ * - `reservas/{id}`: privada (teléfono, nombre, descripción, relación, encargado).
+ * - `comision_miembros/{id}`: privada (encargados habilitados de llave).
+ * - `agenda_dias/{YYYY-MM-DD}`: documento candado diario para transacciones atómicas
+ *   (`runTransaction`) que impiden doble reserva ante confirmaciones simultáneas.
+ */
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
-  );
-  self.skipWaiting();
-});
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  writeBatch,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
+  inMemoryPersistence
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
+import { FIREBASE_CONFIG, APP_CONFIG } from "../config.js";
+import {
+  getHoyISO,
+  addDaysISO,
+  haySuperposicion,
+  formatHoraVisible
+} from "../utils/dates.js";
+import { computeEtiquetaPublica } from "../utils/ui.js";
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+// Cuántos días pasados se consultan en la vista pública (protege cuota Spark $0)
+const DIAS_HISTORIAL_PUBLICO = 30;
 
-  const url = new URL(request.url);
-  // Nunca cachear llamadas a Firebase, Google APIs o orígenes externos dinámicos
-  if (url.origin !== self.location.origin) return;
+export function createFirebaseStore() {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
 
-  // Estrategia Network-First para garantizar que siempre vean la última versión
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response && response.ok) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+  // En navegadores embebidos restrictivos (Facebook IAB privado),
+  // browserLocalPersistence puede fallar: fallback limpio a memoria.
+  setPersistence(auth, browserLocalPersistence).catch(() => {
+    setPersistence(auth, inMemoryPersistence).catch(() => {});
+  });
+
+  const colDisponibilidad = () => collection(db, "disponibilidad");
+  const colReservas = () => collection(db, "reservas");
+  const colMiembros = () => collection(db, "comision_miembros");
+
+  /**
+   * Lee reservas ya confirmadas de una fecha para inicializar `agenda_dias/{fecha}`
+   * la primera vez que se usa ese día (compatibilidad con reservas previas).
+   */
+  async function leerConfirmadosPreviosDelDia(fecha) {
+    const qConfirmados = query(
+      colReservas(),
+      where("fecha", "==", fecha),
+      where("estado", "==", "confirmado")
+    );
+    const snap = await getDocs(qConfirmados);
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        horaInicio: data.horaInicio,
+        horaFin: data.horaFin,
+        responsableNombre: data.responsableNombre || "Evento confirmado"
+      };
+    });
+  }
+
+  return {
+    mode: "firebase",
+
+    // =========================================================================
+    // AUTENTICACIÓN DE COMISIÓN
+    // =========================================================================
+    onAuthChange(callback) {
+      return onAuthStateChanged(auth, (user) => {
+        callback(user ? { uid: user.uid, email: user.email } : null);
+      });
+    },
+
+    async loginComision(email, password) {
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        return { uid: cred.user.uid, email: cred.user.email };
+      } catch (err) {
+        const code = err?.code || "";
+        if (
+          code === "auth/invalid-credential" ||
+          code === "auth/wrong-password" ||
+          code === "auth/user-not-found" ||
+          code === "auth/invalid-email"
+        ) {
+          throw new Error("Correo o clave incorrectos. Verificá los datos con la Comisión.");
         }
-        return response;
-      })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
-  );
-});
+        if (code === "auth/too-many-requests") {
+          throw new Error("Demasiados intentos fallidos. Esperá unos minutos e intentá de nuevo.");
+        }
+        throw new Error("No se pudo iniciar sesión. Verificá tu conexión y configuración de Firebase.");
+      }
+    },
+
+    async logoutComision() {
+      await signOut(auth);
+    },
+
+    // =========================================================================
+    // SUSCRIPCIONES EN TIEMPO REAL
+    // =========================================================================
+
+    /**
+     * Vista Pública: lee ÚNICAMENTE `disponibilidad` desde hace 30 días en adelante.
+     * Mantiene el consumo de lecturas mínimo dentro del Plan Spark ($0) a largo plazo.
+     */
+    subscribeDisponibilidadPublica(onData, onError) {
+      const fechaCorte = addDaysISO(getHoyISO(), -DIAS_HISTORIAL_PUBLICO);
+      const q = query(
+        colDisponibilidad(),
+        where("fecha", ">=", fechaCorte),
+        orderBy("fecha", "asc")
+      );
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo disponibilidad:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    /**
+     * Panel Comisión: lee todas las solicitudes/reservas con datos privados completos.
+     */
+    subscribeReservasPrivadas(onData, onError) {
+      const q = query(colReservas(), orderBy("fecha", "asc"));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.horaInicio.localeCompare(b.horaInicio));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo reservas:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    /**
+     * Panel Comisión: lee la lista de integrantes habilitados para abrir/cerrar el salón.
+     */
+    subscribeMiembrosComision(onData, onError) {
+      const q = query(colMiembros(), orderBy("nombre", "asc"));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          onData(items);
+        },
+        (err) => {
+          console.error("Error leyendo miembros:", err);
+          if (onError) onError(err);
+        }
+      );
+    },
+
+    // =========================================================================
+    // OPERACIONES PÚBLICAS
+    // =========================================================================
+
+    /**
+     * Crea una solicitud en estado PENDIENTE de forma atómica en `reservas` y `disponibilidad`.
+     * Múltiples solicitudes simultáneas en estado pendiente están permitidas;
+     * la exclusividad horaria se garantiza atómicamente al confirmar.
+     */
+    async crearSolicitudPublica(payload) {
+      const qDia = query(colDisponibilidad(), where("fecha", "==", payload.fecha));
+      const snapDia = await getDocs(qDia);
+      const conflicto = snapDia.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .find(
+          (ev) =>
+            ev.estado === "confirmado" &&
+            haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
+        );
+
+      if (conflicto) {
+        const err = new Error(
+          `El horario elegido se superpone con una reserva ya confirmada (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+        );
+        err.code = "CONFLICTO_HORARIO";
+        throw err;
+      }
+
+      const nuevaRef = doc(colReservas());
+      const id = nuevaRef.id;
+      const dispRef = doc(db, "disponibilidad", id);
+
+      const etiquetaPublica = computeEtiquetaPublica({
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico,
+        mostrarTituloPublico: payload.mostrarTituloPublico,
+        estado: "pendiente"
+      });
+
+      const batch = writeBatch(db);
+
+      batch.set(nuevaRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        tipoUso: payload.tipoUso,
+        tituloPublico: payload.tituloPublico || "",
+        mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+        descripcion: payload.descripcion,
+        responsableNombre: payload.responsableNombre,
+        relacionGremio: payload.relacionGremio,
+        telefono: payload.telefono,
+        estado: "pendiente",
+        encargadoId: null,
+        encargadoNombre: null,
+        creadoEn: serverTimestamp()
+      });
+
+      batch.set(dispRef, {
+        fecha: payload.fecha,
+        horaInicio: payload.horaInicio,
+        horaFin: payload.horaFin,
+        estado: "pendiente",
+        tipoUso: payload.tipoUso,
+        etiquetaPublica,
+        creadoEn: serverTimestamp()
+      });
+
+      await batch.commit();
+      return { id, ...payload, estado: "pendiente", etiquetaPublica };
+    },
+
+    // =========================================================================
+    // OPERACIONES DE LA COMISIÓN (CON TRANSACCIONES ATÓMICAS ANTI-DOBLE-RESERVA)
+    // =========================================================================
+
+    /**
+     * Aprueba una solicitud PENDIENTE usando `runTransaction` + candado `agenda_dias/{fecha}`:
+     * Si dos miembros confirman al mismo milisegundo dos pedidos superpuestos,
+     * solo el primero se aprueba y el segundo falla limpiamente con CONFLICTO_HORARIO.
+     */
+    async confirmarSolicitud(reservaId, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón antes de confirmar.");
+      }
+
+      const resRef = doc(db, "reservas", reservaId);
+      const preSnap = await getDoc(resRef);
+      if (!preSnap.exists()) {
+        throw new Error("La solicitud ya no existe.");
+      }
+      const fecha = preSnap.data().fecha;
+      const diaRef = doc(db, "agenda_dias", fecha);
+      const dispRef = doc(db, "disponibilidad", reservaId);
+
+      // Respaldo de confirmados existentes si aún no se creó `agenda_dias/{fecha}`
+      const semillaPrevios = await leerConfirmadosPreviosDelDia(fecha);
+
+      return await runTransaction(db, async (tx) => {
+        // 1. Todas las lecturas primero (regla estricta de Firestore Transactions)
+        const [resSnap, diaSnap] = await Promise.all([tx.get(resRef), tx.get(diaRef)]);
+        if (!resSnap.exists()) {
+          throw new Error("La solicitud ya no existe.");
+        }
+
+        const target = { id: resSnap.id, ...resSnap.data() };
+        if (target.estado !== "pendiente") {
+          throw new Error("Esta solicitud ya fue procesada por otro miembro de la Comisión.");
+        }
+
+        const confirmadosDia = diaSnap.exists()
+          ? diaSnap.data().confirmados || []
+          : semillaPrevios;
+
+        const conflicto = confirmadosDia.find(
+          (ev) =>
+            ev.id !== reservaId &&
+            haySuperposicion(target.horaInicio, target.horaFin, ev.horaInicio, ev.horaFin)
+        );
+
+        if (conflicto) {
+          const err = new Error(
+            `No se puede confirmar: choca con el evento confirmado de ${conflicto.responsableNombre} (${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs).`
+          );
+          err.code = "CONFLICTO_HORARIO";
+          throw err;
+        }
+
+        const etiquetaPublica = computeEtiquetaPublica({
+          tipoUso: target.tipoUso,
+          tituloPublico: target.tituloPublico,
+          mostrarTituloPublico: target.mostrarTituloPublico,
+          estado: "confirmado"
+        });
+
+        const nuevaListaConfirmados = [
+          ...confirmadosDia.filter((ev) => ev.id !== reservaId),
+          {
+            id: reservaId,
+            horaInicio: target.horaInicio,
+            horaFin: target.horaFin,
+            responsableNombre: target.responsableNombre
+          }
+        ];
+
+        // 2. Escrituras atómicas
+        tx.set(diaRef, {
+          fecha,
+          confirmados: nuevaListaConfirmados,
+          actualizadoEn: serverTimestamp()
+        });
+
+        tx.update(resRef, {
+          estado: "confirmado",
+          encargadoId: encargado.id,
+          encargadoNombre: encargado.nombre,
+          confirmadoEn: serverTimestamp(),
+          actualizadoEn: serverTimestamp()
+        });
+
+        tx.set(
+          dispRef,
+          {
+            fecha: target.fecha,
+            horaInicio: target.horaInicio,
+            horaFin: target.horaFin,
+            estado: "confirmado",
+            tipoUso: target.tipoUso,
+            etiquetaPublica,
+            creadoEn: target.creadoEn || serverTimestamp()
+          },
+          { merge: true }
+        );
+
+        return {
+          ...target,
+          estado: "confirmado",
+          encargadoId: encargado.id,
+          encargadoNombre: encargado.nombre
+        };
+      });
+    },
+
+    /**
+     * Carga directa de reserva CONFIRMADA desde el Panel Comisión usando el mismo candado diario.
+     */
+    async crearReservaDirecta(payload, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Debés seleccionar un Encargado de Salón.");
+      }
+
+      const nuevaRef = doc(colReservas());
+      const id = nuevaRef.id;
+      const dispRef = doc(db, "disponibilidad", id);
+      const diaRef = doc(db, "agenda_dias", payload.fecha);
+
+      const semillaPrevios = await leerConfirmadosPreviosDelDia(payload.fecha);
+
+      return await runTransaction(db, async (tx) => {
+        const diaSnap = await tx.get(diaRef);
+        const confirmadosDia = diaSnap.exists()
+          ? diaSnap.data().confirmados || []
+          : semillaPrevios;
+
+        const conflicto = confirmadosDia.find((ev) =>
+          haySuperposicion(payload.horaInicio, payload.horaFin, ev.horaInicio, ev.horaFin)
+        );
+
+        if (conflicto) {
+          const err = new Error(
+            `Conflicto horario: ya existe una reserva confirmada de ${formatHoraVisible(conflicto.horaInicio)} a ${formatHoraVisible(conflicto.horaFin)} hs (${conflicto.responsableNombre}).`
+          );
+          err.code = "CONFLICTO_HORARIO";
+          throw err;
+        }
+
+        const etiquetaPublica = computeEtiquetaPublica({
+          tipoUso: payload.tipoUso,
+          tituloPublico: payload.tituloPublico,
+          mostrarTituloPublico: payload.mostrarTituloPublico,
+          estado: "confirmado"
+        });
+
+        tx.set(diaRef, {
+          fecha: payload.fecha,
+          confirmados: [
+            ...confirmadosDia,
+            {
+              id,
+              horaInicio: payload.horaInicio,
+              horaFin: payload.horaFin,
+              responsableNombre: payload.responsableNombre
+            }
+          ],
+          actualizadoEn: serverTimestamp()
+        });
+
+        tx.set(nuevaRef, {
+          fecha: payload.fecha,
+          horaInicio: payload.horaInicio,
+          horaFin: payload.horaFin,
+          tipoUso: payload.tipoUso,
+          tituloPublico: payload.tituloPublico || "",
+          mostrarTituloPublico: Boolean(payload.mostrarTituloPublico),
+          descripcion: payload.descripcion,
+          responsableNombre: payload.responsableNombre,
+          relacionGremio: payload.relacionGremio,
+          telefono: payload.telefono,
+          estado: "confirmado",
+          encargadoId: encargado.id,
+          encargadoNombre: encargado.nombre,
+          creadoEn: serverTimestamp(),
+          confirmadoEn: serverTimestamp(),
+          actualizadoEn: serverTimestamp()
+        });
+
+        tx.set(dispRef, {
+          fecha: payload.fecha,
+          horaInicio: payload.horaInicio,
+          horaFin: payload.horaFin,
+          estado: "confirmado",
+          tipoUso: payload.tipoUso,
+          etiquetaPublica,
+          creadoEn: serverTimestamp()
+        });
+
+        return {
+          id,
+          ...payload,
+          estado: "confirmado",
+          encargadoId: encargado.id,
+          encargadoNombre: encargado.nombre
+        };
+      });
+    },
+
+    /**
+     * Reasignación flexible de encargado con un solo clic sobre cualquier evento CONFIRMADO.
+     */
+    async reasignarEncargado(reservaId, encargado) {
+      if (!encargado || !encargado.id || !encargado.nombre) {
+        throw new Error("Encargado inválido.");
+      }
+      await updateDoc(doc(db, "reservas", reservaId), {
+        encargadoId: encargado.id,
+        encargadoNombre: encargado.nombre,
+        actualizadoEn: serverTimestamp()
+      });
+    },
+
+    /**
+     * Rechaza una solicitud pendiente o cancela una reserva confirmada.
+     * Conserva el historial en `reservas`, libera `disponibilidad` y quita el bloqueo de `agenda_dias`.
+     */
+    async rechazarOCancelarReserva(reservaId, estadoFinal = "rechazado", motivo = "") {
+      const resRef = doc(db, "reservas", reservaId);
+      const dispRef = doc(db, "disponibilidad", reservaId);
+
+      const preSnap = await getDoc(resRef);
+      if (!preSnap.exists()) return;
+
+      const fecha = preSnap.data().fecha;
+      const diaRef = doc(db, "agenda_dias", fecha);
+      const semillaPrevios = await leerConfirmadosPreviosDelDia(fecha);
+
+      await runTransaction(db, async (tx) => {
+        const [resSnap, diaSnap] = await Promise.all([tx.get(resRef), tx.get(diaRef)]);
+        if (!resSnap.exists()) return;
+
+        const actual = resSnap.data();
+
+        tx.update(resRef, {
+          estado: estadoFinal,
+          motivoCancelacion: motivo || "",
+          actualizadoEn: serverTimestamp()
+        });
+
+        tx.delete(dispRef);
+
+        if (actual.estado === "confirmado" || diaSnap.exists()) {
+          const base = diaSnap.exists() ? diaSnap.data().confirmados || [] : semillaPrevios;
+          const filtrados = base.filter((ev) => ev.id !== reservaId);
+          tx.set(diaRef, {
+            fecha,
+            confirmados: filtrados,
+            actualizadoEn: serverTimestamp()
+          });
+        }
+      });
+    },
+
+    // =========================================================================
+    // GESTIÓN DE INTEGRANTES DE LA COMISIÓN
+    // =========================================================================
+
+    async agregarMiembroComision({ nombre, telefono = "", rol = "" }) {
+      const limpio = nombre.trim();
+      if (!limpio) throw new Error("El nombre es obligatorio.");
+      await addDoc(colMiembros(), {
+        nombre: limpio,
+        telefono: telefono.trim(),
+        rol: rol.trim(),
+        activo: true,
+        creadoEn: serverTimestamp()
+      });
+    },
+
+    async actualizarMiembroComision(miembroId, cambios) {
+      await updateDoc(doc(db, "comision_miembros", miembroId), {
+        ...cambios,
+        actualizadoEn: serverTimestamp()
+      });
+    },
+
+    async eliminarMiembroComision(miembroId) {
+      await deleteDoc(doc(db, "comision_miembros", miembroId));
+    },
+
+    async cargarMiembrosIniciales() {
+      const batch = writeBatch(db);
+      for (const m of APP_CONFIG.comisionInicial) {
+        const ref = doc(colMiembros());
+        batch.set(ref, {
+          nombre: m.nombre,
+          telefono: m.telefono || "",
+          rol: m.rol || "",
+          activo: true,
+          creadoEn: serverTimestamp()
+        });
+      }
+      await batch.commit();
+    }
+  };
+}
+</file>
+
+<file path="js/utils/ui.js">
+/**
+ * Utilidades de interfaz (UI): escape XSS, notificaciones Toast,
+ * diálogo de confirmación propio (compatible con navegador interno de Facebook)
+ * y generador de enlaces WhatsApp con normalización de números argentinos.
+ */
+
+import { formatFechaHumana, formatHoraVisible } from "./dates.js";
+
+/**
+ * Escapa texto para evitar inyección HTML/XSS en plantillas dinámicas.
+ */
+export function escapeHTML(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """)
+    .replace(/'/g, "'");
+}
+
+/**
+ * Limpia un número telefónico dejándolo solo con dígitos.
+ */
+export function limpiarTelefono(tel) {
+  return String(tel || "").replace(/\D+/g, "");
+}
+
+/**
+ * Normaliza teléfonos argentinos para `wa.me` (ej. "1136936785", "02944551234" o "+541158162314" -> "549...").
+ */
+export function normalizarTelefonoWhatsApp(tel) {
+  let digits = limpiarTelefono(tel);
+  if (!digits) return "";
+
+  // Quitar 0 inicial de discado nacional (ej: 02944... -> 2944...)
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+
+  // Número argentino local de 10 dígitos (código de área + número sin 15) -> anteponer 549
+  if (digits.length === 10) {
+    return `549${digits}`;
+  }
+
+  // Número con +54 sin el 9 móvil (12 dígitos: 54 + 10 dígitos) -> insertar el 9
+  if (digits.length === 12 && digits.startsWith("54") && !digits.startsWith("549")) {
+    return `549${digits.slice(2)}`;
+  }
+
+  return digits;
+}
+
+/**
+ * Construye una URL segura de WhatsApp compatible con Facebook In-App Browser.
+ */
+export function buildWhatsAppURL(numero, mensaje) {
+  const digits = normalizarTelefonoWhatsApp(numero);
+  if (!digits) return "#";
+  return `https://wa.me/${digits}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/**
+ * Mensaje pre-armado para que un afiliado/vecino avise a la comisión de su solicitud.
+ */
+export function buildMensajeSolicitudComision(reserva, nombreSalon) {
+  const tipo = reserva.tipoUso === "taller" ? "Taller / Actividad" : "Evento privado";
+  return [
+    `Hola Comisión! Acabo de solicitar turno para el ${nombreSalon}:`,
+    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
+    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
+    `• Uso: ${tipo}`,
+    `• Actividad: ${reserva.descripcion}`,
+    `• Responsable: ${reserva.responsableNombre} (${reserva.relacionGremio})`,
+    `Quedo a la espera de la confirmación. ¡Gracias!`
+  ].join("\n");
+}
+
+/**
+ * Mensaje pre-armado para que la comisión avise al solicitante que su reserva fue confirmada.
+ */
+export function buildMensajeConfirmacionCliente(reserva, nombreSalon) {
+  return [
+    `Hola ${reserva.responsableNombre}! Te confirmamos tu reserva en el ${nombreSalon}:`,
+    `• Fecha: ${formatFechaHumana(reserva.fecha, true)}`,
+    `• Horario: ${formatHoraVisible(reserva.horaInicio)} a ${formatHoraVisible(reserva.horaFin)} hs`,
+    `• Encargado de salón (llave y apertura): ${reserva.encargadoNombre}`,
+    `Cualquier cambio avisanos con anticipación. ¡Saludos!`
+  ].join("\n");
+}
+
+/**
+ * Muestra una notificación Toast no bloqueante.
+ * @param {string} message
+ * @param {'info'|'success'|'warning'|'error'} type
+ * @param {number} duration
+ */
+export function showToast(message, type = "info", duration = 3600) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = `toast toast--${type}`;
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => toast.remove(), 260);
+  }, duration);
+}
+
+/**
+ * Abre un modal por su elemento o ID y gestiona el bloqueo de scroll.
+ */
+export function openModal(modalOrId) {
+  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+  if (!el) return;
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add("is-open"));
+  document.body.classList.add("modal-open");
+}
+
+/**
+ * Cierra un modal por su elemento o ID.
+ */
+export function closeModal(modalOrId) {
+  const el = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+  if (!el) return;
+  el.classList.remove("is-open");
+  setTimeout(() => {
+    el.hidden = true;
+    const anyOpen = document.querySelector(".modal-backdrop.is-open");
+    if (!anyOpen) document.body.classList.remove("modal-open");
+  }, 180);
+}
+
+/**
+ * Diálogo de confirmación accesible propio (evita window.confirm() que falla en Facebook IAB).
+ * Devuelve Promise<{ confirmed: boolean, inputValue: string }>
+ */
+export function confirmDialog({
+  title = "Confirmar acción",
+  message = "",
+  confirmText = "Confirmar",
+  cancelText = "Cancelar",
+  danger = false,
+  showInput = false,
+  inputLabel = "",
+  inputPlaceholder = ""
+}) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("modal-confirm");
+    const titleEl = document.getElementById("confirm-title");
+    const msgEl = document.getElementById("confirm-message");
+    const inputWrap = document.getElementById("confirm-input-wrap");
+    const inputLabelEl = document.getElementById("confirm-input-label");
+    const inputEl = document.getElementById("confirm-input");
+    const btnCancel = document.getElementById("confirm-cancel-btn");
+    const btnOk = document.getElementById("confirm-ok-btn");
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+    btnCancel.textContent = cancelText;
+    btnOk.textContent = confirmText;
+    btnOk.className = danger ? "btn btn--danger" : "btn btn--primary";
+
+    if (showInput) {
+      inputWrap.hidden = false;
+      inputLabelEl.textContent = inputLabel;
+      inputEl.placeholder = inputPlaceholder;
+      inputEl.value = "";
+    } else {
+      inputWrap.hidden = true;
+      inputEl.value = "";
+    }
+
+    const cleanup = (confirmed) => {
+      btnCancel.removeEventListener("click", onCancel);
+      btnOk.removeEventListener("click", onOk);
+      modal.removeEventListener("click", onBackdrop);
+      closeModal(modal);
+      resolve({ confirmed, inputValue: inputEl.value.trim() });
+    };
+
+    const onCancel = () => cleanup(false);
+    const onOk = () => cleanup(true);
+    const onBackdrop = (e) => {
+      if (e.target === modal) cleanup(false);
+    };
+
+    btnCancel.addEventListener("click", onCancel);
+    btnOk.addEventListener("click", onOk);
+    modal.addEventListener("click", onBackdrop);
+
+    openModal(modal);
+    if (showInput) {
+      setTimeout(() => inputEl.focus(), 120);
+    }
+  });
+}
+
+/**
+ * Calcula la etiqueta pública segura (sin exponer datos personales) para mostrar en el calendario.
+ */
+export function computeEtiquetaPublica({ tipoUso, tituloPublico, mostrarTituloPublico, estado }) {
+  if (tipoUso === "taller") {
+    const limpio = String(tituloPublico || "").trim();
+    if (mostrarTituloPublico && limpio) {
+      return limpio.slice(0, 70);
+    }
+    return estado === "confirmado" ? "Taller / Actividad" : "Solicitud de taller";
+  }
+  return estado === "confirmado" ? "Ocupado" : "Pendiente de confirmación";
+}
 </file>
 
 <file path="js/config.js">
@@ -5766,6 +5683,226 @@ export function isFirebaseConfigured() {
     appId.length > 0
   );
 }
+</file>
+
+<file path="firebase.json">
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "tests/**",
+      "package*.json",
+      "README.md",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "netlify.toml",
+      "repomix*.xml",
+      "firebase-debug*.log"
+    ]
+  }
+}
+</file>
+
+<file path="firestore.rules">
+rules_version = '2';
+
+/**
+ * REGLAS DE SEGURIDAD FIRESTORE — SALÓN DE EVENTOS DEL GREMIO
+ *
+ * Arquitectura de Privacidad y Concurrencia en 4 Colecciones:
+ * 1. `disponibilidad/{id}`: Pública (solo fecha, horario, estado y etiqueta pública).
+ * 2. `reservas/{id}`: Privada (nombre, WhatsApp, relación, descripción, encargado).
+ *    El público solo puede crear solicitudes en estado "pendiente".
+ * 3. `comision_miembros/{id}`: Privada (padrón de encargados habilitados de llave).
+ * 4. `agenda_dias/{YYYY-MM-DD}`: Privada (documento candado diario para transacciones
+ *    atómicas anti-doble-reserva cuando dos miembros confirman al mismo tiempo).
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isComision() {
+      return request.auth != null;
+    }
+
+    function isValidDate(val) {
+      return val is string && val.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidTime(val) {
+      return val is string && val.matches('^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$');
+    }
+
+    function isValidTipoUso(val) {
+      return val in ['privado', 'taller'];
+    }
+
+    function isValidRelacion(val) {
+      return val in ['Afiliado', 'Particular', 'Profe'];
+    }
+
+    function nonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function optionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. COLECCIÓN PÚBLICA DE DISPONIBILIDAD (sin datos privados)
+    // -------------------------------------------------------------------------
+    match /disponibilidad/{reservaId} {
+      allow read: if true;
+
+      allow create: if
+        isComision()
+        || (
+          request.resource.data.keys().hasOnly([
+            'fecha',
+            'horaInicio',
+            'horaFin',
+            'estado',
+            'tipoUso',
+            'etiquetaPublica',
+            'creadoEn'
+          ])
+          && request.resource.data.estado == 'pendiente'
+          && isValidDate(request.resource.data.fecha)
+          && isValidTime(request.resource.data.horaInicio)
+          && isValidTime(request.resource.data.horaFin)
+          && request.resource.data.horaInicio < request.resource.data.horaFin
+          && isValidTipoUso(request.resource.data.tipoUso)
+          && nonEmptyString(request.resource.data.etiquetaPublica, 80)
+        );
+
+      allow update, delete: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. COLECCIÓN PRIVADA DE RESERVAS (datos completos y teléfonos)
+    // -------------------------------------------------------------------------
+    match /reservas/{reservaId} {
+      allow read: if isComision();
+
+      allow create: if
+        isComision()
+        || (
+          request.resource.data.keys().hasOnly([
+            'fecha',
+            'horaInicio',
+            'horaFin',
+            'tipoUso',
+            'tituloPublico',
+            'mostrarTituloPublico',
+            'descripcion',
+            'responsableNombre',
+            'relacionGremio',
+            'telefono',
+            'estado',
+            'encargadoId',
+            'encargadoNombre',
+            'creadoEn'
+          ])
+          && request.resource.data.estado == 'pendiente'
+          && request.resource.data.encargadoId == null
+          && request.resource.data.encargadoNombre == null
+          && isValidDate(request.resource.data.fecha)
+          && isValidTime(request.resource.data.horaInicio)
+          && isValidTime(request.resource.data.horaFin)
+          && request.resource.data.horaInicio < request.resource.data.horaFin
+          && isValidTipoUso(request.resource.data.tipoUso)
+          && optionalString(request.resource.data.tituloPublico, 80)
+          && request.resource.data.mostrarTituloPublico is bool
+          && nonEmptyString(request.resource.data.descripcion, 400)
+          && nonEmptyString(request.resource.data.responsableNombre, 80)
+          && isValidRelacion(request.resource.data.relacionGremio)
+          && nonEmptyString(request.resource.data.telefono, 30)
+        );
+
+      allow update, delete: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. MIEMBROS DE LA COMISIÓN (encargados de abrir y cerrar el salón)
+    // -------------------------------------------------------------------------
+    match /comision_miembros/{miembroId} {
+      allow read, write: if isComision();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CANDADO DIARIO PARA TRANSACCIONES ANTI-DOBLE-RESERVA
+    // -------------------------------------------------------------------------
+    match /agenda_dias/{fecha} {
+      allow read, write: if isComision();
+    }
+
+    // Bloquear cualquier otra colección por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+</file>
+
+<file path="sw.js">
+const CACHE_NAME = "salon-gremio-v2";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./css/styles.css",
+  "./assets/icon.svg",
+  "./js/config.js",
+  "./js/app.js",
+  "./js/utils/dates.js",
+  "./js/utils/ui.js",
+  "./js/services/store.js",
+  "./js/services/firebase-store.js",
+  "./js/services/demo-store.js",
+  "./js/views/public-view.js",
+  "./js/views/admin-view.js"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  // Nunca cachear llamadas a Firebase, Google APIs o orígenes externos dinámicos
+  if (url.origin !== self.location.origin) return;
+
+  // Estrategia Network-First para garantizar que siempre vean la última versión
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+  );
+});
 </file>
 
 </files>

@@ -1,7 +1,7 @@
 {
-  "name": "Salón de Eventos del Gremio",
-  "short_name": "Salón Gremio",
-  "description": "Consultá disponibilidad y solicitá turnos para el Salón de Eventos del Gremio.",
+  "name": "Salón UnTER El Bolsón",
+  "short_name": "Salón UnTER",
+  "description": "Consultá disponibilidad y solicitá turnos para el Salón UnTER El Bolsón.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

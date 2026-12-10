@@ -30,8 +30,8 @@ import {
 } from "../utils/ui.js";
 
 export function createAdminView({ store }) {
-  const hoy = getHoyISO();
-  const hoyDate = parseDateISO(hoy);
+  const initialHoy = getHoyISO();
+  const hoyDate = parseDateISO(initialHoy);
 
   const state = {
     reservas: [],
@@ -136,6 +136,7 @@ export function createAdminView({ store }) {
   }
 
   function renderStats() {
+    const hoy = getHoyISO();
     const pendientes = state.reservas.filter((r) => r.estado === "pendiente");
     const confirmadosProximos = state.reservas.filter(
       (r) => r.estado === "confirmado" && r.fecha >= hoy
@@ -327,6 +328,7 @@ export function createAdminView({ store }) {
   }
 
   function renderInternalCalendar() {
+    const hoy = getHoyISO();
     els.monthLabel.textContent = `${MESES_ES[state.viewMonth]} ${state.viewYear}`;
     const celdas = construirGrillaMes(state.viewYear, state.viewMonth);
 
@@ -382,6 +384,7 @@ export function createAdminView({ store }) {
   }
 
   function renderInternalList() {
+    const hoy = getHoyISO();
     let lista = [...state.reservas];
 
     if (state.selectedDate) {
@@ -542,6 +545,7 @@ export function createAdminView({ store }) {
   // ===========================================================================
 
   function renderMiembros() {
+    const hoy = getHoyISO();
     if (state.miembros.length === 0) {
       els.miembrosList.innerHTML = `
         <div class="empty-card">
@@ -606,6 +610,7 @@ export function createAdminView({ store }) {
   // ===========================================================================
 
   function openDirectBookingModal() {
+    const hoy = getHoyISO();
     const activos = getMiembrosActivos();
     if (activos.length === 0) {
       showToast("Primero cargá al menos un integrante de la comisión.", "warning");
@@ -633,14 +638,33 @@ export function createAdminView({ store }) {
   }
 
   function validateDirectBooking() {
+    const hoy = getHoyISO();
     const fecha = els.dirFecha.value;
     const inicio = els.dirInicio.value;
     const fin = els.dirFin.value;
+    const minInicio = timeToMinutes(inicio);
+    const minFin = timeToMinutes(fin);
 
-    if (!fecha || timeToMinutes(fin) <= timeToMinutes(inicio)) {
+    if (!fecha || fecha < hoy) {
       els.dirAlert.hidden = false;
       els.dirAlert.className = "inline-alert inline-alert--error";
-      els.dirAlert.textContent = "Verificá la fecha y que la hora de fin sea posterior al inicio.";
+      els.dirAlert.textContent = "Seleccioná una fecha de hoy en adelante.";
+      els.dirSubmit.disabled = true;
+      return false;
+    }
+
+    if (minFin <= minInicio) {
+      els.dirAlert.hidden = false;
+      els.dirAlert.className = "inline-alert inline-alert--error";
+      els.dirAlert.textContent = "La hora de finalización debe ser posterior a la hora de inicio.";
+      els.dirSubmit.disabled = true;
+      return false;
+    }
+
+    if (minFin - minInicio < APP_CONFIG.duracionMinimaMinutos) {
+      els.dirAlert.hidden = false;
+      els.dirAlert.className = "inline-alert inline-alert--error";
+      els.dirAlert.textContent = `La duración mínima de reserva es de ${APP_CONFIG.duracionMinimaMinutos} minutos.`;
       els.dirSubmit.disabled = true;
       return false;
     }
@@ -830,8 +854,13 @@ export function createAdminView({ store }) {
       const select = e.target.closest('select[data-action="reasignar"]');
       if (!select) return;
       const reservaId = select.dataset.id;
+      const reservaActual = state.reservas.find((r) => r.id === reservaId);
+      const previoEncargadoId = reservaActual ? reservaActual.encargadoId || "" : "";
       const miembro = state.miembros.find((m) => m.id === select.value);
-      if (!miembro) return;
+      if (!miembro) {
+        select.value = previoEncargadoId;
+        return;
+      }
 
       select.disabled = true;
       try {
@@ -841,6 +870,7 @@ export function createAdminView({ store }) {
         });
         showToast(`Llave reasignada al instante a ${miembro.nombre}.`, "success");
       } catch (err) {
+        select.value = previoEncargadoId;
         showToast(err.message || "Error al reasignar encargado.", "error");
       } finally {
         select.disabled = false;
